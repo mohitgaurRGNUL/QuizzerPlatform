@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quizzer</title>
+    
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Quizzer">
+
+    <!-- React & DOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Custom Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #0f172a;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            color: white;
+            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #bg-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+        }
+
+        .animated-gradient {
+            background: linear-gradient(-45deg, #3b0764, #1e1b4b, #4c0519, #0f172a);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.2s ease;
+        }
+        
+        .glass-card:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .animate-slide-in { animation: slideIn 0.35s ease-out forwards; }
+        .animate-shake { animation: shake 0.35s ease-in-out; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div id="bg-layer" class="animated-gradient"></div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // ============================================================================
+        // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+        // ============================================================================
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwrZII_4oVE3GjClI84sMhxNWNVXl7NYzdpnyQb5lhWJXPQ3pJdHn1GneQQ_HM1BsHh/exec";
+        
+        // Place your soundtrack MP3 in the same folder named "music.mp3" so no personal GitHub URL is exposed
+        const AUDIO_URL = "./music.mp3";
+
+        const formatCountdown = (targetMs, nowMs) => {
+            const diff = Math.max(0, targetMs - nowMs);
+            const totalSeconds = Math.floor(diff / 1000);
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            const pad = (n) => String(n).padStart(2, '0');
+            if (days > 0) return `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+            return `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+        };
+
+        const Icons = {
+            Volume2: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" /></svg>,
+            VolumeX: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" /></svg>,
+            Play: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3" /></svg>,
+            RefreshCw: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg>,
+            Clock: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+            Lock: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>,
+            Check: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>,
+            X: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>,
+            Share2: (p) => <svg {...p} xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        };
+
+        function App() {
+            const [view, setView] = useState('home');
+            const [quizzes, setQuizzes] = useState([]);
+            const [attemptHistory, setAttemptHistory] = useState([]);
+            const [resumeSession, setResumeSession] = useState(null);
+            const [isLoading, setIsLoading] = useState(false);
+            const [nowMs, setNowMs] = useState(Date.now());
+
+            // Active Quiz State
+            const [activeQuiz, setActiveQuiz] = useState(null);
+            const [questions, setQuestions] = useState([]);
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [timeLeft, setTimeLeft] = useState(30);
+            const [selectedOption, setSelectedOption] = useState(null);
+            const [answersLog, setAnswersLog] = useState([]);
+
+            // Audio State
+            const [isMuted, setIsMuted] = useState(false);
+            const audioRef = useRef(null);
+
+            const fetchQuizzes = async () => {
+                if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) return;
+                setIsLoading(true);
+                try {
+                    const res = await fetch(GOOGLE_SCRIPT_URL);
+                    const data = await res.json();
+                    if (data && data.status === 'ok' && Array.isArray(data.quizzes)) {
+                        setQuizzes(data.quizzes);
+                    }
+                } catch (err) {
+                    console.error("Could not load quizzes.");
+                }
+                setIsLoading(false);
+            };
+
+            useEffect(() => {
+                fetchQuizzes();
+                setAttemptHistory(JSON.parse(localStorage.getItem('quizzer_attempts') || '[]'));
+                const savedSession = JSON.parse(localStorage.getItem('quizzer_active_session') || 'null');
+                if (savedSession) setResumeSession(savedSession);
+            }, []);
+
+            // 1-second live timer; automatically fetches unlocked questions from Google when countdown reaches 0
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    const current = Date.now();
+                    setNowMs(current);
+                    setQuizzes(prev => {
+                        const needsUnlockFetch = prev.some(q => q.locked && q.unlockTime && current >= q.unlockTime);
+                        if (needsUnlockFetch) fetchQuizzes();
+                        return prev;
+                    });
+                }, 1000);
+                return () => clearInterval(interval);
+            }, []);
+
+            useEffect(() => {
+                if (!audioRef.current) return;
+                audioRef.current.volume = 0.5;
+                if (isMuted) {
+                    audioRef.current.pause();
+                } else if (view === 'game') {
+                    audioRef.current.play().catch(() => {});
+                } else {
+                    audioRef.current.pause();
+                    audioRef.current.currentTime = 0;
+                }
+            }, [view, isMuted]);
+
+            useEffect(() => {
+                if (view !== 'game' || selectedOption !== null) return;
+                if (timeLeft > 0) {
+                    const timer = setTimeout(() => setTimeLeft(t => t - 1), 1000);
+                    return () => clearTimeout(timer);
+                } else {
+                    handleSelectOption(-1);
+                }
+            }, [timeLeft, view, selectedOption]);
+
+            const startQuiz = async (quiz) => {
+                if (quiz.unlockTime && nowMs < quiz.unlockTime) return;
+                if (!quiz.questions || quiz.questions.length === 0) {
+                    await fetchQuizzes();
+                    return;
+                }
+                setActiveQuiz(quiz);
+                setQuestions(quiz.questions);
+                setCurrentQIndex(0);
+                setAnswersLog([]);
+                setSelectedOption(null);
+                setTimeLeft(quiz.timePerQuestion || 30);
+                setView('game');
+            };
+
+            const handleResume = () => {
+                if (!resumeSession) return;
+                setActiveQuiz(resumeSession.activeQuiz);
+                setQuestions(resumeSession.questions);
+                setCurrentQIndex(resumeSession.currentQIndex);
+                setAnswersLog(resumeSession.answersLog);
+                setSelectedOption(null);
+                setTimeLeft(resumeSession.activeQuiz?.timePerQuestion || 30);
+                setView('game');
+            };
+
+            const handleSelectOption = (optionIndex) => {
+                if (selectedOption !== null) return;
+                setSelectedOption(optionIndex);
+
+                const currentQ = questions[currentQIndex];
+                const isCorrect = optionIndex === currentQ.correctIndex;
+
+                if (isCorrect) {
+                    confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
+                }
+
+                const updatedLog = [
+                    ...answersLog,
+                    {
+                        question: currentQ.question,
+                        options: currentQ.options,
+                        correctIndex: currentQ.correctIndex,
+                        userSelected: optionIndex,
+                        isCorrect
+                    }
+                ];
+                setAnswersLog(updatedLog);
+
+                if (currentQIndex + 1 < questions.length) {
+                    const sessionData = {
+                        activeQuiz,
+                        questions,
+                        currentQIndex: currentQIndex + 1,
+                        answersLog: updatedLog
+                    };
+                    localStorage.setItem('quizzer_active_session', JSON.stringify(sessionData));
+                    setResumeSession(sessionData);
+                }
+
+                setTimeout(() => {
+                    if (currentQIndex + 1 < questions.length) {
+                        setCurrentQIndex(i => i + 1);
+                        setSelectedOption(null);
+                        setTimeLeft(activeQuiz?.timePerQuestion || 30);
+                    } else {
+                        finishQuiz(updatedLog);
+                    }
+                }, 1300);
+            };
+
+            const finishQuiz = (finalLog) => {
+                localStorage.removeItem('quizzer_active_session');
+                setResumeSession(null);
+
+                const correctCount = finalLog.filter(a => a.isCorrect).length;
+                const attempt = {
+                    id: Date.now(),
+                    quizTitle: activeQuiz?.title || 'Quiz',
+                    date: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
+                    correct: correctCount,
+                    total: finalLog.length,
+                    percentage: Math.round((correctCount / finalLog.length) * 100),
+                    log: finalLog
+                };
+
+                const updatedHistory = [attempt, ...attemptHistory].slice(0, 30);
+                setAttemptHistory(updatedHistory);
+                localStorage.setItem('quizzer_attempts', JSON.stringify(updatedHistory));
+                setView('result');
+            };
+
+            const viewPastAttempt = (attempt) => {
+                setActiveQuiz({ title: attempt.quizTitle, timePerQuestion: 30 });
+                setQuestions(attempt.log);
+                setAnswersLog(attempt.log);
+                setView('result');
+            };
+
+            return (
+                <>
+                    <audio ref={audioRef} src={AUDIO_URL} loop />
+
+                    {/* HOME VIEW */}
+                    {view === 'home' && (
+                        <div className="min-h-screen p-4 md:p-8 flex items-center justify-center">
+                            <div className="glass-panel w-full max-w-3xl rounded-3xl p-6 md:p-10 animate-slide-in">
+                                <div className="flex flex-wrap justify-between items-center gap-4 mb-8 pb-6 border-b border-white/10">
+                                    <div>
+                                        <h1 className="text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">
+                                            Quizzer
+                                        </h1>
+                                        <p className="text-indigo-200 text-sm">Daily Scheduled Quizzes</p>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <button 
+                                            onClick={fetchQuizzes}
+                                            className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-indigo-200 transition-colors"
+                                            title="Refresh Quizzes"
+                                        >
+                                            <Icons.RefreshCw className={isLoading ? "animate-spin" : ""} />
+                                        </button>
+                                        <button 
+                                            onClick={() => setIsMuted(!isMuted)} 
+                                            className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-indigo-200 transition-colors"
+                                            title={isMuted ? "Unmute Music" : "Mute Music"}
+                                        >
+                                            {isMuted ? <Icons.VolumeX /> : <Icons.Volume2 />}
+                                        </button>
+                                        <button 
+                                            onClick={() => setView('history')} 
+                                            className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-sm font-bold flex items-center gap-2 transition-colors"
+                                        >
+                                            <Icons.Clock /> Past Attempts ({attemptHistory.length})
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {resumeSession && (
+                                    <div className="mb-6 p-4 rounded-2xl bg-yellow-500/15 border border-yellow-500/40 flex items-center justify-between gap-4">
+                                        <div>
+                                            <div className="text-xs font-bold uppercase text-yellow-300">Unfinished Quiz</div>
+                                            <div className="text-sm font-bold text-white">
+                                                {resumeSession.activeQuiz?.title} (Question {resumeSession.currentQIndex + 1} of {resumeSession.questions?.length})
+                                            </div>
+                                        </div>
+                                        <button 
+                                            onClick={handleResume}
+                                            className="px-4 py-2 bg-yellow-500 hover:bg-yellow-400 text-black font-bold text-sm rounded-xl transition-colors"
+                                        >
+                                            Resume
+                                        </button>
+                                    </div>
+                                )}
+
+                                <div className="space-y-3">
+                                    {isLoading ? (
+                                        <div className="text-center py-12 text-indigo-300 flex flex-col items-center gap-2">
+                                            <Icons.RefreshCw className="animate-spin" />
+                                            <span>Loading quizzes...</span>
+                                        </div>
+                                    ) : quizzes.length === 0 ? (
+                                        <div className="text-center py-12 text-gray-400">
+                                            No quizzes scheduled yet. Check back soon!
+                                        </div>
+                                    ) : (
+                                        quizzes.map(quiz => {
+                                            const unlockMs = quiz.unlockTime || 0;
+                                            const isLocked = nowMs < unlockMs || quiz.locked;
+                                            const formattedSchedule = unlockMs
+                                                ? new Date(unlockMs).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+                                                : null;
+
+                                            return (
+                                                <div 
+                                                    key={quiz.id}
+                                                    onClick={() => !isLocked && startQuiz(quiz)}
+                                                    className={`glass-card p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all ${isLocked ? 'opacity-80 cursor-not-allowed border-amber-500/30' : 'cursor-pointer group'}`}
+                                                >
+                                                    <div>
+                                                        <div className="flex items-center gap-2.5 flex-wrap">
+                                                            <h3 className={`text-lg font-bold ${isLocked ? 'text-gray-200' : 'text-white group-hover:text-indigo-300'} transition-colors`}>
+                                                                {quiz.title}
+                                                            </h3>
+                                                            {isLocked ? (
+                                                                <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                                                                    <Icons.Lock /> Scheduled
+                                                                </span>
+                                                            ) : (
+                                                                <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-green-500/20 text-green-300 border border-green-500/30">
+                                                                    Live
+                                                                </span>
+                                                            )}
+                                                        </div>
+
+                                                        <div className="flex flex-wrap items-center gap-3 text-xs text-indigo-300 mt-1.5">
+                                                            <span>{quiz.questionCount} Questions</span>
+                                                            <span>•</span>
+                                                            <span>{quiz.timePerQuestion || 30}s / question</span>
+                                                            {formattedSchedule && (
+                                                                <>
+                                                                    <span>•</span>
+                                                                    <span className="text-indigo-200">
+                                                                        {isLocked ? `Unlocks: ${formattedSchedule}` : `Released: ${formattedSchedule}`}
+                                                                    </span>
+                                                                </>
+                                                            )}
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-2 self-end md:self-center">
+                                                        {isLocked ? (
+                                                            <div className="px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-200 font-mono font-bold text-xs flex items-center gap-2">
+                                                                <Icons.Lock />
+                                                                <span>Unlocks in {formatCountdown(unlockMs, nowMs)}</span>
+                                                            </div>
+                                                        ) : (
+                                                            <div className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 font-bold text-sm flex items-center gap-1.5 shadow-md">
+                                                                <Icons.Play /> Start Quiz
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* GAME VIEW */}
+                    {view === 'game' && questions[currentQIndex] && (
+                        <div className="min-h-screen flex flex-col p-4 md:p-6 max-w-3xl mx-auto">
+                            <div className="flex justify-between items-center bg-black/25 backdrop-blur-md px-4 py-3 rounded-2xl mb-6 border border-white/10">
+                                <div className="flex items-center gap-3">
+                                    <button 
+                                        onClick={() => { if (confirm("Leave quiz? Your progress is saved.")) setView('home'); }}
+                                        className="text-xs text-gray-300 hover:text-white bg-white/10 px-3 py-1.5 rounded-lg font-bold"
+                                    >
+                                        Exit
+                                    </button>
+                                    <span className="text-sm font-bold text-indigo-200 truncate max-w-[180px] md:max-w-xs">
+                                        {activeQuiz?.title}
+                                    </span>
+                                </div>
+
+                                <div className="flex items-center gap-4">
+                                    <span className="bg-indigo-600/80 text-xs font-bold px-3 py-1 rounded-full">
+                                        {currentQIndex + 1} / {questions.length}
+                                    </span>
+                                    <div className={`text-sm font-mono font-bold px-2.5 py-1 rounded-lg ${timeLeft <= 5 ? 'bg-red-500/30 text-red-300 animate-pulse' : 'bg-white/10 text-white'}`}>
+                                        {timeLeft}s
+                                    </div>
+                                    <button onClick={() => setIsMuted(!isMuted)} className="text-indigo-200 hover:text-white">
+                                        {isMuted ? <Icons.VolumeX /> : <Icons.Volume2 />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex-1 flex flex-col justify-center">
+                                <div className="glass-panel p-6 md:p-10 rounded-3xl mb-6 relative overflow-hidden animate-slide-in">
+                                    <div className="absolute top-0 left-0 h-1.5 w-full bg-gray-800">
+                                        <div 
+                                            className="h-full bg-indigo-400 transition-all duration-300" 
+                                            style={{ width: `${((currentQIndex + 1) / questions.length) * 100}%` }}
+                                        ></div>
+                                    </div>
+                                    <h2 className="text-xl md:text-2xl font-semibold leading-relaxed mt-2">
+                                        {questions[currentQIndex].question}
+                                    </h2>
+                                </div>
+
+                                <div className="space-y-3">
+                                    {questions[currentQIndex].options.map((opt, idx) => {
+                                        const correctIdx = questions[currentQIndex].correctIndex;
+                                        let stateStyle = "";
+                                        let badgeContent = ['A', 'B', 'C', 'D'][idx];
+
+                                        if (selectedOption !== null) {
+                                            if (idx === correctIdx) {
+                                                stateStyle = "!bg-green-500/90 !border-green-400 text-white shadow-lg scale-[1.01]";
+                                                badgeContent = <Icons.Check />;
+                                            } else if (idx === selectedOption) {
+                                                stateStyle = "!bg-red-500/90 !border-red-400 text-white animate-shake";
+                                                badgeContent = <Icons.X />;
+                                            } else {
+                                                stateStyle = "opacity-40";
+                                            }
+                                        }
+
+                                        return (
+                                            <button
+                                                key={idx}
+                                                disabled={selectedOption !== null}
+                                                onClick={() => handleSelectOption(idx)}
+                                                className={`glass-card w-full p-4 md:p-5 rounded-2xl text-left font-medium transition-all flex items-center gap-4 ${stateStyle}`}
+                                            >
+                                                <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center font-bold text-sm shrink-0">
+                                                    {badgeContent}
+                                                </div>
+                                                <span className="text-base md:text-lg flex-1">{opt}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* RESULT VIEW */}
+                    {view === 'result' && (
+                        <div className="min-h-screen flex items-center justify-center p-4 md:p-8">
+                            <div className="glass-panel w-full max-w-4xl rounded-3xl p-6 md:p-8 animate-slide-in grid grid-cols-1 md:grid-cols-3 gap-8">
+                                <div className="md:col-span-1 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-white/10 pb-6 md:pb-0 md:pr-6">
+                                    {(() => {
+                                        const correctCount = answersLog.filter(a => a.isCorrect).length;
+                                        const total = answersLog.length || 1;
+                                        const accuracy = Math.round((correctCount / total) * 100);
+
+                                        const copyTelegramSummary = () => {
+                                            const text = `🎯 *${activeQuiz?.title || 'Quiz'}*\n✅ Score: ${correctCount}/${total} (${accuracy}%)`;
+                                            navigator.clipboard.writeText(text);
+                                            alert("Result summary copied! You can paste it in the Telegram group.");
+                                        };
+
+                                        return (
+                                            <>
+                                                <div className="text-center mb-4">
+                                                    <span className="text-xs uppercase tracking-wider text-indigo-300 font-bold">Final Result</span>
+                                                    <h2 className="text-lg font-bold text-white truncate max-w-[220px]">{activeQuiz?.title}</h2>
+                                                </div>
+
+                                                <div className="relative mb-6">
+                                                    <svg className="w-36 h-36 transform -rotate-90">
+                                                        <circle cx="72" cy="72" r="62" stroke="currentColor" strokeWidth="10" fill="transparent" className="text-gray-700" />
+                                                        <circle cx="72" cy="72" r="62" stroke="currentColor" strokeWidth="10" fill="transparent" strokeDasharray={390} strokeDashoffset={390 - (390 * accuracy) / 100} className={accuracy >= 60 ? "text-green-500" : "text-yellow-500"} />
+                                                    </svg>
+                                                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                                                        <span className="text-3xl font-bold">{correctCount}/{total}</span>
+                                                        <span className="text-xs text-indigo-200">{accuracy}%</span>
+                                                    </div>
+                                                </div>
+
+                                                <div className="w-full space-y-2.5">
+                                                    <button 
+                                                        onClick={copyTelegramSummary}
+                                                        className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition-colors"
+                                                    >
+                                                        <Icons.Share2 /> Copy Score for Telegram
+                                                    </button>
+                                                    {activeQuiz?.questions && (
+                                                        <button 
+                                                            onClick={() => startQuiz(activeQuiz)}
+                                                            className="w-full py-3 bg-white/10 hover:bg-white/15 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+                                                        >
+                                                            <Icons.RefreshCw /> Retry Quiz
+                                                        </button>
+                                                    )}
+                                                    <button 
+                                                        onClick={() => setView('home')}
+                                                        className="w-full py-3 bg-white/5 hover:bg-white/10 rounded-xl font-bold text-sm text-gray-300 transition-colors"
+                                                    >
+                                                        Back to Quizzes
+                                                    </button>
+                                                </div>
+                                            </>
+                                        );
+                                    })()}
+                                </div>
+
+                                <div className="md:col-span-2 max-h-[65vh] overflow-y-auto pr-2">
+                                    <h3 className="text-lg font-bold mb-4 sticky top-0 bg-[#1e1b4b]/95 p-2.5 rounded-xl z-10 backdrop-blur-md">
+                                        Answer Breakdown
+                                    </h3>
+                                    <div className="space-y-3">
+                                        {answersLog.map((item, i) => (
+                                            <div 
+                                                key={i} 
+                                                className={`p-4 rounded-2xl border-l-4 ${item.isCorrect ? 'bg-green-500/10 border-green-500' : 'bg-red-500/10 border-red-500'}`}
+                                            >
+                                                <div className="flex justify-between items-start mb-1">
+                                                    <span className="text-xs font-bold text-indigo-300">Question {i + 1}</span>
+                                                    {item.isCorrect ? (
+                                                        <span className="text-xs font-bold text-green-400 flex items-center gap-1"><Icons.Check /> Correct</span>
+                                                    ) : (
+                                                        <span className="text-xs font-bold text-red-400 flex items-center gap-1"><Icons.X /> {item.userSelected === -1 ? 'Timed Out' : 'Incorrect'}</span>
+                                                    )}
+                                                </div>
+                                                <p className="font-medium text-sm md:text-base mb-2.5">{item.question}</p>
+                                                <div className="text-xs md:text-sm space-y-1.5">
+                                                    {!item.isCorrect && item.userSelected !== -1 && (
+                                                        <div className="text-red-300 bg-red-500/15 px-3 py-1.5 rounded-lg">
+                                                            <b>Your Answer:</b> {item.options[item.userSelected]}
+                                                        </div>
+                                                    )}
+                                                    <div className="text-green-300 bg-green-500/15 px-3 py-1.5 rounded-lg">
+                                                        <b>Correct Answer:</b> {item.options[item.correctIndex]}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* PAST ATTEMPTS VIEW */}
+                    {view === 'history' && (
+                        <div className="min-h-screen p-4 md:p-8 flex items-center justify-center">
+                            <div className="glass-panel w-full max-w-3xl rounded-3xl p-6 md:p-8 animate-slide-in">
+                                <div className="flex justify-between items-center mb-6 pb-4 border-b border-white/10">
+                                    <h2 className="text-2xl font-bold flex items-center gap-2">
+                                        <Icons.Clock className="text-indigo-400" /> Past Quiz Attempts
+                                    </h2>
+                                    <button 
+                                        onClick={() => setView('home')} 
+                                        className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-bold"
+                                    >
+                                        Back
+                                    </button>
+                                </div>
+
+                                {attemptHistory.length === 0 ? (
+                                    <div className="text-center py-12 text-gray-400">
+                                        No quiz attempts recorded yet. Complete a quiz to see your history here!
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+                                        {attemptHistory.map(attempt => (
+                                            <div 
+                                                key={attempt.id}
+                                                onClick={() => viewPastAttempt(attempt)}
+                                                className="glass-card p-4 rounded-2xl flex items-center justify-between cursor-pointer"
+                                            >
+                                                <div>
+                                                    <h4 className="font-bold text-white">{attempt.quizTitle}</h4>
+                                                    <span className="text-xs text-gray-400">{attempt.date}</span>
+                                                </div>
+                                                <div className="flex items-center gap-4">
+                                                    <div className="text-right">
+                                                        <div className="font-bold text-base">{attempt.correct} / {attempt.total}</div>
+                                                        <div className={`text-xs font-bold ${attempt.percentage >= 60 ? 'text-green-400' : 'text-yellow-400'}`}>
+                                                            {attempt.percentage}% Accuracy
+                                                        </div>
+                                                    </div>
+                                                    <span className="text-xs bg-white/10 px-3 py-1.5 rounded-lg text-indigo-200 font-bold">
+                                                        Review
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
