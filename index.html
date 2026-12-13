@@ -1,25 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DSSSB TGT by AarG | PYQs & Mock Tests – Everyday Practice Quiz</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSSSB TGT by AarG | PYQs &amp; Mock Tests – Everyday Practice Quiz</title>
+  <meta name="description" content="Free bilingual (Hindi &amp; English) DSSSB TGT Previous Year Questions (PYQs), topic-wise mock tests with official negative marking, instant scorecards, and live rank leaderboards.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://mohitgaurrgnul.github.io/QuizzerPlatform/">
+  <link rel="icon" type="image/png" href="./logo.png">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mohitgaurrgnul.github.io/QuizzerPlatform/">
+  <meta property="og:title" content="DSSSB TGT by AarG | Bilingual PYQs &amp; Daily Practice Quiz">
+  <meta property="og:description" content="Practice topic-wise DSSSB TGT PYQs in Hindi &amp; English with official negative marking, equations, diagrams, and live rank leaderboards.">
+  <meta property="og:image" content="https://mohitgaurrgnul.github.io/QuizzerPlatform/logo.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DSSSB TGT by AarG | Bilingual PYQs &amp; Daily Practice Quiz">
+  <meta name="twitter:description" content="Attempt daily DSSSB TGT PYQs in Hindi &amp; English with live leaderboards and instant scorecards.">
+  <meta name="twitter:image" content="https://mohitgaurrgnul.github.io/QuizzerPlatform/logo.png">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "name": "DSSSB TGT by AarG",
+    "url": "https://mohitgaurrgnul.github.io/QuizzerPlatform/",
+    "logo": "https://mohitgaurrgnul.github.io/QuizzerPlatform/logo.png",
+    "sameAs": [
+      "https://www.youtube.com/@ThatUnemployedTeacher",
+      "https://t.me/dsssbtgtbyAarG",
+      "https://www.instagram.com/thatunemployedteacher/"
+    ]
+  }
+  </script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- KaTeX (Math & Chemical Equations) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+
   <!-- Google Fonts: Merriweather (Serif Headings), Plus Jakarta Sans & Noto Sans Devanagari (Hindi + English UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 
-  <!-- React & ReactDOM -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- React & ReactDOM (Pinned Versions) -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js" integrity="sha384-x/ilTFv/u/eu6YSmkFDZl5V5Mm/pkxxcVv2cVJOrr1J0rvILhMvRBCy6yA75wYBj" crossorigin="anonymous"></script>
 
   <!-- Canvas Confetti -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" integrity="sha384-HAH79XdRvHr6axVGh4xQWVCp14kcd32bNk4Xu0sHDHtFQ42n6BAM8ykvB47dGz6D" crossorigin="anonymous"></script>
 
   <script>
     tailwind.config = {
@@ -44,7 +82,7 @@
             igMagenta: '#b5176e'
           },
           fontFamily: {
-            serif: ['Merriweather', 'Georgia', 'serif'],
+            serif: ['Merriweather', 'Noto Sans Devanagari', 'Georgia', 'serif'],
             sans: ['Plus Jakarta Sans', 'Noto Sans Devanagari', 'sans-serif']
           }
         }
@@ -106,12 +144,66 @@
     const BRAND_ASSETS = {
       logoUrl: "./logo.png",
       instructorPortraitUrl: "./instructor.png",
-      dsssbPortraitUrl: "./dsssb-portrait.png",
       audioUrl: "./music.mp3",
       telegramUrl: "https://t.me/dsssbtgtbyAarG",
       instagramUrl: "https://www.instagram.com/thatunemployedteacher/",
       youtubeUrl: "https://www.youtube.com/@ThatUnemployedTeacher"
     };
+
+    // Score-Tier Reaction Cards (Optional local images ./tier-90.png etc. auto-fallback to emoji if absent)
+    const SCORE_TIERS = [
+      {
+        minPct: 90,
+        badge: "Selection Zone • Topper Tier",
+        emoji: "🏆🔥",
+        quoteEn: "Outstanding mastery! Keep this precision and the DSSSB seat is yours.",
+        quoteHi: "अद्भुत प्रदर्शन! यही सटीकता बनाए रखें, चयन निश्चित है।",
+        imageUrl: "./tier-90.png",
+        cardClass: "bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-100 border-gold"
+      },
+      {
+        minPct: 75,
+        badge: "Strong Contender • 75%+ Club",
+        emoji: "🌟💪",
+        quoteEn: "Great accuracy! Polish the few missed PYQs to cross the 90% mark.",
+        quoteHi: "बहुत बढ़िया! छूटे हुए प्रश्नों का रिवीजन करें और 90%+ पार करें।",
+        imageUrl: "./tier-75.png",
+        cardClass: "bg-gradient-to-r from-emerald-50 to-teal-50 border-tealBrand/40"
+      },
+      {
+        minPct: 50,
+        badge: "Solid Foundation • Keep Building",
+        emoji: "👍📚",
+        quoteEn: "Good effort! Review the Answer Key below and re-attempt to sharpen speed.",
+        quoteHi: "अच्छा प्रयास! नीचे दिए गए सही उत्तर देखें और दोबारा अभ्यास करें।",
+        imageUrl: "./tier-50.png",
+        cardClass: "bg-gradient-to-r from-indigo-50 to-purple-50 border-plum/30"
+      },
+      {
+        minPct: -999,
+        badge: "Comeback Mode • Revise & Conquer",
+        emoji: "💡🚀",
+        quoteEn: "Every topper started here. Watch the class video once more and crush the next attempt!",
+        quoteHi: "हर टॉपर यहीं से शुरू करता है। क्लास वीडियो फिर देखें और अगला प्रयास जीतें!",
+        imageUrl: "./tier-low.png",
+        cardClass: "bg-gradient-to-r from-rose-50 to-orange-50 border-crimson/30"
+      }
+    ];
+
+    const getScoreTier = (pct) => SCORE_TIERS.find(t => pct >= t.minPct) || SCORE_TIERS[SCORE_TIERS.length - 1];
+
+    // Persistent anonymous browser ID to prevent name-collision leaderboard overwrites (S3)
+    const getClientId = () => {
+      let cid = localStorage.getItem('dsssb_client_id');
+      if (!cid) {
+        cid = 'usr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('dsssb_client_id', cid);
+      }
+      return cid;
+    };
+
+    // Format negative deductions without awkward "-0" (B3)
+    const formatDeduction = (val) => (Number(val) > 0 ? `-${val}` : "0");
 
     // ============================================================================
     // 2. BUILT-IN SAMPLE BILINGUAL QUIZ (Failsafe / Instant Preview)
@@ -238,6 +330,7 @@
         const optsEn = Array.isArray(q.optionsEn) ? q.optionsEn : (Array.isArray(q.options) ? q.options : []);
         const optsHi = Array.isArray(q.optionsHi) && q.optionsHi.length === 4 ? q.optionsHi : optsEn;
         const isPYQ = q.isPYQ !== undefined ? Boolean(q.isPYQ) : (String(q.tag || q.examTag || "PYQ").toUpperCase().includes("PYQ"));
+        const hasKey = q.correctIndex !== undefined && q.correctIndex !== null && q.correctIndex !== "";
         return {
           id: q.id || idx + 1,
           isPYQ,
@@ -246,7 +339,12 @@
           questionHi: qHi,
           optionsEn: optsEn,
           optionsHi: optsHi,
-          correctIndex: Number(q.correctIndex ?? 0)
+          imageUrl: q.imageUrl || "",
+          imageAlt: q.imageAlt || "Question Diagram",
+          explanationEn: q.explanationEn || q.explanation || "",
+          explanationHi: q.explanationHi || "",
+          explanationImageUrl: q.explanationImageUrl || "",
+          correctIndex: hasKey ? Number(q.correctIndex) : null
         };
       });
       return {
@@ -283,6 +381,68 @@
       const [lastResult, setLastResult] = useState(null);
       const [leaderboards, setLeaderboards] = useState({});
       const [isSubmittingScore, setIsSubmittingScore] = useState(false);
+      const [uniquePlayers, setUniquePlayers] = useState(0);
+      const [toast, setToast] = useState(null);
+      const [lightboxImage, setLightboxImage] = useState(null);
+
+      const showToast = (message, type = 'info') => {
+        setToast({ message, type, id: Date.now() });
+        setTimeout(() => {
+          setToast(prev => (prev && prev.message === message ? null : prev));
+        }, 3800);
+      };
+
+      const copyToClipboardSafe = async (text, successMsg) => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast(successMsg, 'success');
+        } catch (err) {
+          showToast("Clipboard access blocked by browser. Please copy manually.", 'error');
+        }
+      };
+
+      const computedUniquePlayers = useMemo(() => {
+        if (uniquePlayers > 0) return uniquePlayers;
+        const names = new Set();
+        Object.values(leaderboards || {}).forEach(list => {
+          if (Array.isArray(list)) {
+            list.forEach(item => {
+              if (item && (item.clientId || item.studentName)) {
+                names.add(String(item.clientId || item.studentName).trim().toLowerCase());
+              }
+            });
+          }
+        });
+        return names.size;
+      }, [uniquePlayers, leaderboards]);
+
+      // Auto-render KaTeX ($...$ and $$...$$) on every UI render (including language toggle)
+      useEffect(() => {
+        if (!window.renderMathInElement) return;
+        const timer = setTimeout(() => {
+          try {
+            window.renderMathInElement(document.body, {
+              delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false }
+              ],
+              throwOnError: false
+            });
+          } catch (e) {}
+        }, 40);
+        return () => clearTimeout(timer);
+      });
       const [portraitError, setPortraitError] = useState(false);
 
       // Audio State
@@ -305,9 +465,13 @@
             if (data.leaderboards) {
               setLeaderboards(data.leaderboards);
             }
+            if (typeof data.uniquePlayers === 'number') {
+              setUniquePlayers(data.uniquePlayers);
+            }
           }
         } catch (err) {
           console.warn("Using built-in sample quiz (Google Script offline or unconfigured).");
+          showToast("Live sheet unreachable — showing offline practice quiz.", "warn");
         }
         setIsLoading(false);
       };
@@ -365,8 +529,7 @@
         const baseUrl = window.location.origin + window.location.pathname;
         const shareUrl = `${baseUrl}?quiz=${encodeURIComponent(quiz.id)}`;
         const message = `📚 *DSSSB TGT by AarG – Everyday Practice Quiz*\n🎯 *Topic:* ${quiz.title}\n📝 *Pattern:* PYQs + Practice MCQs (Hindi & English) | Negative Marking (-${quiz.negativeMarks})\n\n🔗 *Attempt Quiz & Check Your Rank:* ${shareUrl}`;
-        navigator.clipboard.writeText(message);
-        alert(`Shareable quiz link copied to clipboard!\n\nLink: ${shareUrl}`);
+        copyToClipboardSafe(message, `Shareable quiz link copied! (${shareUrl})`);
       };
 
       // Start Quiz after name validation
@@ -402,75 +565,140 @@
         });
       };
 
-      // Evaluate Quiz with Negative Marking & Submit to Leaderboard
+      // Evaluate Quiz (Server-Side Grading when backed by Sheet, graceful offline fallback)
       const handleFinalSubmit = async () => {
         if (!activeQuiz) return;
+        setIsSubmittingScore(true);
         const qs = activeQuiz.questions;
+        const clientId = getClientId();
+        const isServerGraded = qs.some(q => q.correctIndex === null);
         const posMark = Number(activeQuiz.positiveMarks) || 1.0;
         const negMark = Number(activeQuiz.negativeMarks) ?? 0.25;
 
-        let correctCount = 0;
-        let incorrectCount = 0;
-        let unattemptedCount = 0;
+        let resultObj = null;
 
-        const breakdown = qs.map((q, idx) => {
-          const selected = userAnswers[idx];
-          let status = 'UNATTEMPTED';
-          if (selected === undefined || selected === null) {
-            unattemptedCount++;
-          } else if (selected === q.correctIndex) {
-            correctCount++;
-            status = 'CORRECT';
-          } else {
-            incorrectCount++;
-            status = 'INCORRECT';
+        // 1. Prefer server-side grading via Google Apps Script (S1 & S2)
+        if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) {
+          try {
+            const res = await fetch(GOOGLE_SCRIPT_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "submitQuiz",
+                quizId: activeQuiz.id,
+                quizTitle: activeQuiz.title,
+                studentName: studentName.trim(),
+                clientId,
+                answers: qs.map((q, idx) => (userAnswers[idx] !== undefined ? userAnswers[idx] : null))
+              })
+            });
+            const data = await res.json();
+            if (data && data.status === 'ok' && data.result) {
+              const verifiedBreakdown = qs.map((q, idx) => {
+                const srv = (data.result.breakdown || [])[idx] || {};
+                return {
+                  ...q,
+                  correctIndex: srv.correctIndex !== undefined ? Number(srv.correctIndex) : q.correctIndex,
+                  explanationEn: srv.explanationEn || q.explanationEn || "",
+                  explanationHi: srv.explanationHi || q.explanationHi || "",
+                  explanationImageUrl: srv.explanationImageUrl || q.explanationImageUrl || "",
+                  userSelected: userAnswers[idx],
+                  status: srv.status || 'UNATTEMPTED'
+                };
+              });
+              resultObj = {
+                ...data.result,
+                clientId,
+                positiveMarksPerQ: posMark,
+                negativeMarksPerQ: negMark,
+                timestamp: data.result.timestamp || new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
+                breakdown: verifiedBreakdown
+              };
+              if (Array.isArray(data.leaderboard)) {
+                setLeaderboards(prev => {
+                  const next = { ...prev, [activeQuiz.id]: data.leaderboard };
+                  localStorage.setItem('dsssb_local_leaderboards', JSON.stringify(next));
+                  return next;
+                });
+              }
+              if (typeof data.uniquePlayers === 'number') {
+                setUniquePlayers(data.uniquePlayers);
+              }
+            }
+          } catch (e) {
+            console.warn("Server grading unreachable; falling back to local evaluation.");
+            if (isServerGraded) {
+              showToast("Could not reach grading server. Please check internet and retry.", "error");
+              setIsSubmittingScore(false);
+              return;
+            }
+            showToast("Score saved locally — live leaderboard sync pending.", "warn");
           }
-          return {
-            ...q,
-            userSelected: selected,
-            status
+        }
+
+        // 2. Fallback local evaluation for offline / built-in sample quizzes
+        if (!resultObj) {
+          let correctCount = 0;
+          let incorrectCount = 0;
+          let unattemptedCount = 0;
+
+          const breakdown = qs.map((q, idx) => {
+            const selected = userAnswers[idx];
+            let status = 'UNATTEMPTED';
+            if (selected === undefined || selected === null) {
+              unattemptedCount++;
+            } else if (selected === q.correctIndex) {
+              correctCount++;
+              status = 'CORRECT';
+            } else {
+              incorrectCount++;
+              status = 'INCORRECT';
+            }
+            return { ...q, userSelected: selected, status };
+          });
+
+          const positiveScore = +(correctCount * posMark).toFixed(2);
+          const negativeDeducted = +(incorrectCount * negMark).toFixed(2);
+          const finalScore = +(positiveScore - negativeDeducted).toFixed(2);
+          const maxScore = +(qs.length * posMark).toFixed(2);
+
+          resultObj = {
+            attemptId: Date.now(),
+            clientId,
+            quizId: activeQuiz.id,
+            quizTitle: activeQuiz.title,
+            studentName: studentName.trim(),
+            totalQuestions: qs.length,
+            correctCount,
+            incorrectCount,
+            unattemptedCount,
+            positiveMarksPerQ: posMark,
+            negativeMarksPerQ: negMark,
+            positiveScore,
+            negativeDeducted,
+            finalScore,
+            maxScore,
+            timestamp: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
+            breakdown
           };
-        });
 
-        const positiveScore = +(correctCount * posMark).toFixed(2);
-        const negativeDeducted = +(incorrectCount * negMark).toFixed(2);
-        const finalScore = +(positiveScore - negativeDeducted).toFixed(2);
-        const maxScore = +(qs.length * posMark).toFixed(2);
-
-        const resultObj = {
-          attemptId: Date.now(),
-          quizId: activeQuiz.id,
-          quizTitle: activeQuiz.title,
-          studentName: studentName.trim(),
-          totalQuestions: qs.length,
-          correctCount,
-          incorrectCount,
-          unattemptedCount,
-          positiveMarksPerQ: posMark,
-          negativeMarksPerQ: negMark,
-          positiveScore,
-          negativeDeducted,
-          finalScore,
-          maxScore,
-          timestamp: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
-          breakdown
-        };
+          await recordLeaderboardEntry(resultObj);
+        }
 
         setLastResult(resultObj);
         setShowSubmitConfirm(false);
+        setIsSubmittingScore(false);
         setView('result');
 
-        if (finalScore > 0) {
-          confetti({ particleCount: 75, spread: 65, origin: { y: 0.6 } });
+        const pct = resultObj.maxScore > 0 ? (resultObj.finalScore / resultObj.maxScore) * 100 : 0;
+        if (pct >= 50) {
+          confetti({ particleCount: pct >= 90 ? 120 : 75, spread: 70, origin: { y: 0.6 } });
         }
-
-        // Update local & remote leaderboard
-        await recordLeaderboardEntry(resultObj);
       };
 
       const recordLeaderboardEntry = async (resultObj) => {
-        setIsSubmittingScore(true);
         const entry = {
+          clientId: resultObj.clientId || getClientId(),
           studentName: resultObj.studentName,
           finalScore: resultObj.finalScore,
           maxScore: resultObj.maxScore,
@@ -482,13 +710,10 @@
           attemptId: resultObj.attemptId
         };
 
-        // 1. Update local leaderboard immediately
+        // Deduplicate by clientId (never overwrite another student by name — fixes S3)
         setLeaderboards(prev => {
           const existing = prev[resultObj.quizId] || [];
-          // Keep highest or latest attempt per student name, or list all attempts sorted by finalScore DESC
-          const filtered = existing.filter(
-            item => item.studentName.toLowerCase() !== entry.studentName.toLowerCase()
-          );
+          const filtered = existing.filter(item => item.clientId !== entry.clientId);
           const updatedList = [...filtered, entry].sort((a, b) => {
             if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
             if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
@@ -498,39 +723,6 @@
           localStorage.setItem('dsssb_local_leaderboards', JSON.stringify(nextState));
           return nextState;
         });
-
-        // 2. Sync with Google Apps Script Leaderboard sheet
-        if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) {
-          try {
-            const res = await fetch(GOOGLE_SCRIPT_URL, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({
-                action: "submitScore",
-                quizId: resultObj.quizId,
-                quizTitle: resultObj.quizTitle,
-                studentName: resultObj.studentName,
-                totalQuestions: resultObj.totalQuestions,
-                correctCount: resultObj.correctCount,
-                incorrectCount: resultObj.incorrectCount,
-                unattemptedCount: resultObj.unattemptedCount,
-                negativeDeducted: resultObj.negativeDeducted,
-                finalScore: resultObj.finalScore,
-                maxScore: resultObj.maxScore
-              })
-            });
-            const data = await res.json();
-            if (data && data.status === 'ok' && Array.isArray(data.leaderboard)) {
-              setLeaderboards(prev => ({
-                ...prev,
-                [resultObj.quizId]: data.leaderboard
-              }));
-            }
-          } catch (e) {
-            console.warn("Saved score locally; Google Script POST not reachable.");
-          }
-        }
-        setIsSubmittingScore(false);
       };
 
       // Compute current quiz leaderboard sorted by finalScore after negative marking
@@ -684,8 +876,12 @@
                       </h2>
 
                       <p className="text-charcoal text-sm md:text-base leading-relaxed">
-                        Attend the class, then strengthen your preparation with our topic-wise <strong>20–25 Question Practice Quiz</strong> featuring authentic <strong>DSSSB PYQs</strong>, official negative marking, instant bilingual toggle, and live rank leaderboards.
+                        Attend the class, then strengthen your preparation with our topic-wise <strong>{quizzes[0] ? `${quizzes[0].questionCount}-Question Practice Quizzes` : "Daily Practice Quizzes"}</strong> featuring authentic <strong>DSSSB PYQs</strong>, official negative marking, equations &amp; diagrams, instant bilingual toggle, and live rank leaderboards.
                       </p>
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-tealBrand/10 border border-tealBrand/30 text-tealBrand font-extrabold text-xs">
+                        <span>👥 Unique Players Tested:</span>
+                        <span className="px-2 py-0.5 rounded-md bg-tealBrand text-white font-black">{computedUniquePlayers}</span>
+                      </div>
 
                       {/* Accent Bar */}
                       <div className="h-1.5 w-32 rounded-full bg-gradient-to-r from-crimson via-gold to-plum"></div>
@@ -1005,7 +1201,7 @@
                         </div>
                         <div className="p-2 rounded-xl bg-white border border-gold/40">
                           <div className="text-xs font-bold text-charcoal/70">Unattempted</div>
-                          <div className="text-sm font-black text-navy">0Mark (No Loss)</div>
+                          <div className="text-sm font-black text-navy">0 Mark (No Loss)</div>
                         </div>
                       </div>
                     </div>
@@ -1089,9 +1285,21 @@
                           </span>
                         </div>
 
-                        {/* Question Text (English / Hindi / Both) */}
-                        <div className="py-1">
+                        {/* Question Text (English / Hindi / Both) + Optional Diagram/Image */}
+                        <div className="py-1 space-y-3">
                           {renderQuestionText(q)}
+                          {q.imageUrl && (
+                            <div className="mt-3">
+                              <img
+                                src={q.imageUrl}
+                                alt={q.imageAlt || "Question illustration"}
+                                loading="lazy"
+                                onClick={() => setLightboxImage(q.imageUrl)}
+                                className="max-h-72 rounded-2xl border border-gold/40 shadow-sm cursor-zoom-in object-contain bg-ivory p-1"
+                              />
+                              <span className="text-[11px] text-plumMid font-semibold">Click image to enlarge</span>
+                            </div>
+                          )}
                         </div>
 
                         {/* 4 Options */}
@@ -1102,7 +1310,7 @@
 
                             return (
                               <button
-                                key={optIdx}
+                                key={`${currentQIndex}-${optIdx}`}
                                 type="button"
                                 onClick={() => handleChooseOption(optIdx)}
                                 className={`w-full p-4 rounded-2xl border-2 text-left transition-all flex items-start gap-3.5 ${
@@ -1133,7 +1341,7 @@
                           <button
                             type="button"
                             disabled={currentQIndex === 0}
-                            onClick={() => setCurrentQIndex(i => Math.max(0, i - 1))}
+                            onClick={() => { document.activeElement?.blur(); setCurrentQIndex(i => Math.max(0, i - 1)); }}
                             className="px-4 py-2.5 rounded-xl bg-ivoryDark hover:bg-gold/30 disabled:opacity-40 text-navy font-bold text-sm"
                           >
                             ← Previous
@@ -1152,7 +1360,7 @@
                           {currentQIndex + 1 < activeQuiz.questions.length ? (
                             <button
                               type="button"
-                              onClick={() => setCurrentQIndex(i => i + 1)}
+                              onClick={() => { document.activeElement?.blur(); setCurrentQIndex(i => i + 1); }}
                               className="px-6 py-2.5 rounded-xl bg-plum hover:bg-crimson text-ivory font-extrabold text-sm shadow transition-colors"
                             >
                               Save &amp; Next →
@@ -1296,6 +1504,33 @@
                     </div>
                   </div>
 
+                  {/* Score-Tier Reaction Banner (90%+, 75%+, 50%+, <50%) */}
+                  {(() => {
+                    const pct = lastResult.maxScore > 0 ? Math.round((lastResult.finalScore / lastResult.maxScore) * 100) : 0;
+                    const tier = getScoreTier(pct);
+                    return (
+                      <div className={`mx-6 mt-6 p-4 md:p-5 rounded-2xl border-2 flex flex-col sm:flex-row items-center gap-4 ${tier.cardClass}`}>
+                        <div className="shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl bg-white/90 border border-gold/40 shadow-sm overflow-hidden">
+                          <img
+                            src={tier.imageUrl}
+                            alt={tier.badge}
+                            className="w-full h-full object-cover"
+                            onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'flex'; }}
+                          />
+                          <span style={{ display: 'none' }} className="text-3xl items-center justify-center w-full h-full">{tier.emoji}</span>
+                        </div>
+                        <div className="text-center sm:text-left space-y-1 flex-1">
+                          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                            <span className="px-2.5 py-0.5 rounded-full bg-navy text-goldPale text-[11px] font-extrabold uppercase">{tier.badge}</span>
+                            <span className="text-sm font-black text-crimson">{pct}% Score {tier.emoji}</span>
+                          </div>
+                          <p className="text-sm font-bold text-navy">{tier.quoteEn}</p>
+                          <p className="text-xs font-semibold text-plumMid">{tier.quoteHi}</p>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
                   {/* All 7 Required Metrics Grid */}
                   <div className="p-6 md:p-8 space-y-6">
                     <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
@@ -1334,7 +1569,7 @@
                       {/* 6. Negative Marking Deducted */}
                       <div className="p-3.5 rounded-2xl bg-crimson/10 border border-crimson/30">
                         <div className="text-[11px] font-bold uppercase text-crimson">6. Marks Deducted</div>
-                        <div className="text-xl font-black text-crimson mt-1">-{lastResult.negativeDeducted}</div>
+                        <div className="text-xl font-black text-crimson mt-1">{formatDeduction(lastResult.negativeDeducted)}</div>
                       </div>
 
                       {/* 7. Final Net Score */}
@@ -1351,9 +1586,10 @@
                       <div className="flex flex-wrap items-center gap-2.5">
                         <button
                           onClick={() => {
-                            const summary = `🏆 *DSSSB TGT by AarG – Quiz Scorecard*\n📘 *Quiz:* ${lastResult.quizTitle}\n👤 *Student:* ${lastResult.studentName}\n🎖️ *Rank:* #${currentStudentRank || 1} (out of ${Math.max(1, activeLeaderboard.length)})\n✅ *Correct:* ${lastResult.correctCount} | ❌ *Wrong:* ${lastResult.incorrectCount} | ⚪ *Skipped:* ${lastResult.unattemptedCount}\n➖ *Negative Deducted:* -${lastResult.negativeDeducted}\n🎯 *Final Score:* *${lastResult.finalScore} / ${lastResult.maxScore}*`;
-                            navigator.clipboard.writeText(summary);
-                            alert("Scorecard copied! Share it in the Telegram Channel.");
+                            const pct = lastResult.maxScore > 0 ? Math.round((lastResult.finalScore / lastResult.maxScore) * 100) : 0;
+                            const tier = getScoreTier(pct);
+                            const summary = `${tier.emoji} *DSSSB TGT by AarG – Quiz Scorecard*\n📘 *Quiz:* ${lastResult.quizTitle}\n👤 *Student:* ${lastResult.studentName}\n🎖️ *Rank:* #${currentStudentRank || 1} (out of ${Math.max(1, activeLeaderboard.length)})\n✅ *Correct:* ${lastResult.correctCount} | ❌ *Wrong:* ${lastResult.incorrectCount} | ⚪ *Skipped:* ${lastResult.unattemptedCount}\n➖ *Negative Deducted:* ${formatDeduction(lastResult.negativeDeducted)}\n🎯 *Final Score:* *${lastResult.finalScore} / ${lastResult.maxScore}* (${pct}%)`;
+                            copyToClipboardSafe(summary, "Scorecard copied! Ready to share on Telegram.");
                           }}
                           className="px-4 py-2.5 rounded-xl bg-crimson hover:bg-plum text-ivory font-bold text-xs flex items-center gap-2 shadow"
                         >
@@ -1612,7 +1848,7 @@
                                   <td className="py-3.5 px-4 text-center text-tealBrand font-bold">{row.correctCount}</td>
                                   <td className="py-3.5 px-4 text-center text-crimson font-bold">{row.incorrectCount}</td>
                                   <td className="py-3.5 px-4 text-center text-charcoal/70">{row.unattemptedCount}</td>
-                                  <td className="py-3.5 px-4 text-center text-crimson">-{row.negativeDeducted}</td>
+                                  <td className="py-3.5 px-4 text-center text-crimson">{formatDeduction(row.negativeDeducted)}</td>
                                   <td className="py-3.5 px-4 text-right font-black text-navy">
                                     {row.finalScore} / {row.maxScore}
                                   </td>
@@ -1632,6 +1868,28 @@
           {/* =====================================================================
               BOTTOM RUNNING FOOTER (Tricolor Top Rule + 3 Balanced Zones)
           ===================================================================== */}
+          {/* Non-Blocking Toast Notification (Q1/Q2/Q3) */}
+          {toast && (
+            <div className={`fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center gap-2.5 animate-fade ${
+              toast.type === 'error' ? 'bg-crimson text-white border-gold' :
+              toast.type === 'warn' ? 'bg-amber-100 text-navy border-gold' :
+              'bg-plumNavy text-goldPale border-gold'
+            }`}>
+              <span>{toast.type === 'error' ? '⚠️' : toast.type === 'warn' ? 'ℹ️' : '✅'}</span>
+              <span>{toast.message}</span>
+            </div>
+          )}
+
+          {/* Question Image Lightbox */}
+          {lightboxImage && (
+            <div
+              onClick={() => setLightboxImage(null)}
+              className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 cursor-zoom-out"
+            >
+              <img src={lightboxImage} alt="Enlarged diagram" className="max-w-full max-h-[90vh] rounded-2xl shadow-2xl bg-white p-2" />
+            </div>
+          )}
+
           <footer className="bg-white border-t border-gold/20 mt-12">
             <div className="tricolor-rule"></div>
             <div className="max-w-6xl mx-auto px-4 py-4 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-xs">
