@@ -355,6 +355,7 @@
         positiveMarks: pos,
         negativeMarks: neg,
         questions: qs,
+        youtubeUrl: rawQuiz.youtubeUrl || "",
         questionCount: qs.length || rawQuiz.questionCount || 0
       };
     };
@@ -384,6 +385,180 @@
       const [uniquePlayers, setUniquePlayers] = useState(0);
       const [toast, setToast] = useState(null);
       const [lightboxImage, setLightboxImage] = useState(null);
+      // --- v2: Student Profile, Auth, Overall Leaderboard, Attempt History & Saved Questions ---
+      const [authToken, setAuthToken] = useState(() => localStorage.getItem('dsssb_auth_token') || "");
+      const [userProfile, setUserProfile] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('dsssb_user_profile') || "null"); } catch { return null; }
+      });
+      const [showAuthModal, setShowAuthModal] = useState(false);
+      const [authMode, setAuthMode] = useState('login');
+      const [authUsername, setAuthUsername] = useState("");
+      const [authFullName, setAuthFullName] = useState("");
+      const [authPassword, setAuthPassword] = useState("");
+      const [authBusy, setAuthBusy] = useState(false);
+
+      const [showProfileModal, setShowProfileModal] = useState(false);
+      const [profileTab, setProfileTab] = useState('overview');
+      const [overallLeaderboard, setOverallLeaderboard] = useState([]);
+      const [attemptHistory, setAttemptHistory] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('dsssb_attempt_history') || "[]"); } catch { return []; }
+      });
+      const [savedQuestions, setSavedQuestions] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('dsssb_saved_questions') || "[]"); } catch { return []; }
+      });
+
+      useEffect(() => {
+        if (userProfile && userProfile.fullName && !studentName) {
+          setStudentName(userProfile.fullName);
+        }
+      }, [userProfile]);
+
+      const syncProfileFromServer = async (tokenToUse) => {
+        const tk = tokenToUse || authToken;
+        if (!tk || !GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) return;
+        try {
+          const res = await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "getProfile", token: tk })
+          });
+          const data = await res.json();
+          if (data && data.status === 'ok' && data.user) {
+            setUserProfile(data.user);
+            setStudentName(data.user.fullName);
+            localStorage.setItem('dsssb_user_profile', JSON.stringify(data.user));
+            if (Array.isArray(data.attemptHistory)) {
+              setAttemptHistory(data.attemptHistory);
+              localStorage.setItem('dsssb_attempt_history', JSON.stringify(data.attemptHistory));
+            }
+            if (Array.isArray(data.savedQuestions)) {
+              setSavedQuestions(data.savedQuestions);
+              localStorage.setItem('dsssb_saved_questions', JSON.stringify(data.savedQuestions));
+            }
+          }
+        } catch (e) {}
+      };
+
+      useEffect(() => {
+        if (authToken) syncProfileFromServer(authToken);
+      }, []);
+
+      const handleAuthSubmit = async (e) => {
+        e.preventDefault();
+        if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) {
+          showToast("Backend URL not configured.", "error");
+          return;
+        }
+        setAuthBusy(true);
+        try {
+          const res = await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: authMode === 'register' ? 'register' : 'login',
+              username: authUsername.trim(),
+              fullName: authFullName.trim(),
+              password: authPassword
+            })
+          });
+          const data = await res.json();
+          if (data && data.status === 'ok') {
+            setAuthToken(data.token);
+            setUserProfile(data.user);
+            setStudentName(data.user.fullName);
+            localStorage.setItem('dsssb_auth_token', data.token);
+            localStorage.setItem('dsssb_user_profile', JSON.stringify(data.user));
+            if (Array.isArray(data.attemptHistory)) {
+              setAttemptHistory(data.attemptHistory);
+              localStorage.setItem('dsssb_attempt_history', JSON.stringify(data.attemptHistory));
+            }
+            if (Array.isArray(data.savedQuestions)) {
+              setSavedQuestions(data.savedQuestions);
+              localStorage.setItem('dsssb_saved_questions', JSON.stringify(data.savedQuestions));
+            }
+            setShowAuthModal(false);
+            setAuthPassword("");
+            showToast(`Welcome, ${data.user.fullName}! Permanent profile active.`, "success");
+          } else {
+            showToast((data && data.message) || "Authentication failed.", "error");
+          }
+        } catch (err) {
+          showToast("Could not reach login server.", "error");
+        }
+        setAuthBusy(false);
+      };
+
+      const handleLogout = () => {
+        setAuthToken("");
+        setUserProfile(null);
+        localStorage.removeItem('dsssb_auth_token');
+        localStorage.removeItem('dsssb_user_profile');
+        setShowProfileModal(false);
+        showToast("Signed out of your profile.", "info");
+      };
+
+      const makeQKey = (quizId, q) => `${quizId}::${q.id}`;
+      const isQuestionSaved = (quizId, q) => savedQuestions.some(item => item.qKey === makeQKey(quizId, q));
+
+      const handleToggleSaveQuestion = async (quizObj, q) => {
+        const qKey = makeQKey(quizObj.id, q);
+        const already = isQuestionSaved(quizObj.id, q);
+        // Optimistic local update
+        const nextLocal = already
+          ? savedQuestions.filter(item => item.qKey !== qKey)
+          : [{ quizId: quizObj.id, quizTitle: quizObj.title, qKey, question: q, savedAt: new Date().toLocaleDateString() }, ...savedQuestions];
+        setSavedQuestions(nextLocal);
+        localStorage.setItem('dsssb_saved_questions', JSON.stringify(nextLocal));
+
+        if (!authToken) {
+          showToast(already ? "Removed from local bookmarks." : "Saved locally! Sign in to sync across devices.", "info");
+          return;
+        }
+        try {
+          const res = await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "toggleSavedQuestion",
+              token: authToken,
+              quizId: quizObj.id,
+              quizTitle: quizObj.title,
+              qKey,
+              question: q
+            })
+          });
+          const data = await res.json();
+          if (data && data.status === 'ok' && Array.isArray(data.savedQuestions)) {
+            setSavedQuestions(data.savedQuestions);
+            localStorage.setItem('dsssb_saved_questions', JSON.stringify(data.savedQuestions));
+            showToast(data.saved ? "Saved to your permanent profile!" : "Removed from saved questions.", "success");
+          }
+        } catch (e) {
+          showToast("Updated bookmark locally.", "warn");
+        }
+      };
+
+      const computedOverallLeaderboard = useMemo(() => {
+        if (overallLeaderboard && overallLeaderboard.length > 0) return overallLeaderboard;
+        const map = {};
+        Object.values(leaderboards || {}).forEach(list => {
+          (list || []).forEach(e => {
+            const key = String(e.clientId || e.studentName || "").toLowerCase();
+            if (!key) return;
+            if (!map[key]) {
+              map[key] = { studentName: e.studentName, quizzesCompleted: 0, totalScore: 0, totalMaxScore: 0, totalCorrect: 0, totalAttempted: 0 };
+            }
+            map[key].quizzesCompleted += 1;
+            map[key].totalScore = +(map[key].totalScore + Number(e.finalScore || 0)).toFixed(2);
+            map[key].totalMaxScore = +(map[key].totalMaxScore + Number(e.maxScore || 0)).toFixed(2);
+            map[key].totalCorrect += Number(e.correctCount || 0);
+            map[key].totalAttempted += Number(e.correctCount || 0) + Number(e.incorrectCount || 0);
+          });
+        });
+        return Object.values(map)
+          .map(o => ({ ...o, overallAccuracy: o.totalAttempted > 0 ? Math.round((o.totalCorrect / o.totalAttempted) * 100) : 0 }))
+          .sort((a, b) => b.totalScore - a.totalScore || b.overallAccuracy - a.overallAccuracy);
+      }, [overallLeaderboard, leaderboards]);
 
       const showToast = (message, type = 'info') => {
         setToast({ message, type, id: Date.now() });
@@ -467,6 +642,9 @@
             }
             if (typeof data.uniquePlayers === 'number') {
               setUniquePlayers(data.uniquePlayers);
+            }
+            if (Array.isArray(data.overallLeaderboard)) {
+              setOverallLeaderboard(data.overallLeaderboard);
             }
           }
         } catch (err) {
@@ -587,8 +765,9 @@
                 action: "submitQuiz",
                 quizId: activeQuiz.id,
                 quizTitle: activeQuiz.title,
-                studentName: studentName.trim(),
+                studentName: (userProfile && userProfile.fullName) || studentName.trim(),
                 clientId,
+                token: authToken,
                 answers: qs.map((q, idx) => (userAnswers[idx] !== undefined ? userAnswers[idx] : null))
               })
             });
@@ -624,6 +803,9 @@
               if (typeof data.uniquePlayers === 'number') {
                 setUniquePlayers(data.uniquePlayers);
               }
+              if (Array.isArray(data.overallLeaderboard)) {
+                setOverallLeaderboard(data.overallLeaderboard);
+              }
             }
           } catch (e) {
             console.warn("Server grading unreachable; falling back to local evaluation.");
@@ -657,6 +839,8 @@
             return { ...q, userSelected: selected, status };
           });
 
+          const attemptedCount = correctCount + incorrectCount;
+          const accuracy = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
           const positiveScore = +(correctCount * posMark).toFixed(2);
           const negativeDeducted = +(incorrectCount * negMark).toFixed(2);
           const finalScore = +(positiveScore - negativeDeducted).toFixed(2);
@@ -667,7 +851,8 @@
             clientId,
             quizId: activeQuiz.id,
             quizTitle: activeQuiz.title,
-            studentName: studentName.trim(),
+            youtubeUrl: activeQuiz.youtubeUrl || "",
+            studentName: (userProfile && userProfile.fullName) || studentName.trim(),
             totalQuestions: qs.length,
             correctCount,
             incorrectCount,
@@ -678,6 +863,7 @@
             negativeDeducted,
             finalScore,
             maxScore,
+            accuracy,
             timestamp: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
             breakdown
           };
@@ -686,6 +872,19 @@
         }
 
         setLastResult(resultObj);
+        // Ensure accuracy & youtubeUrl are always populated and recorded in Attempt History
+        if (resultObj.accuracy === undefined) {
+          const att = (resultObj.correctCount || 0) + (resultObj.incorrectCount || 0);
+          resultObj.accuracy = att > 0 ? Math.round(((resultObj.correctCount || 0) / att) * 100) : 0;
+        }
+        if (!resultObj.youtubeUrl && activeQuiz && activeQuiz.youtubeUrl) {
+          resultObj.youtubeUrl = activeQuiz.youtubeUrl;
+        }
+        setAttemptHistory(prev => {
+          const next = [resultObj, ...prev.filter(x => x.attemptId !== resultObj.attemptId)].slice(0, 100);
+          localStorage.setItem('dsssb_attempt_history', JSON.stringify(next));
+          return next;
+        });
         setShowSubmitConfirm(false);
         setIsSubmittingScore(false);
         setView('result');
@@ -878,9 +1077,29 @@
                       <p className="text-charcoal text-sm md:text-base leading-relaxed">
                         Attend the class, then strengthen your preparation with our topic-wise <strong>{quizzes[0] ? `${quizzes[0].questionCount}-Question Practice Quizzes` : "Daily Practice Quizzes"}</strong> featuring authentic <strong>DSSSB PYQs</strong>, official negative marking, equations &amp; diagrams, instant bilingual toggle, and live rank leaderboards.
                       </p>
-                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-tealBrand/10 border border-tealBrand/30 text-tealBrand font-extrabold text-xs">
-                        <span>👥 Unique Players Tested:</span>
-                        <span className="px-2 py-0.5 rounded-md bg-tealBrand text-white font-black">{computedUniquePlayers}</span>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-tealBrand/10 border border-tealBrand/30 text-tealBrand font-extrabold text-xs">
+                          <span>👥 Unique Players Tested:</span>
+                          <span className="px-2 py-0.5 rounded-md bg-tealBrand text-white font-black">{computedUniquePlayers}</span>
+                        </div>
+                        {userProfile ? (
+                          <button
+                            type="button"
+                            onClick={() => { setProfileTab('overview'); setShowProfileModal(true); syncProfileFromServer(); }}
+                            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-plum text-goldPale hover:bg-crimson font-extrabold text-xs shadow-sm transition-colors"
+                          >
+                            <span>👤 {userProfile.fullName}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-gold text-plumNavy text-[10px] font-black">🔖 {savedQuestions.length}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => { setAuthMode('login'); setShowAuthModal(true); }}
+                            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-crimson hover:bg-plum text-ivory font-extrabold text-xs shadow-sm transition-colors"
+                          >
+                            <span>🔐 Student Login / Permanent Profile</span>
+                          </button>
+                        )}
                       </div>
 
                       {/* Accent Bar */}
@@ -1054,7 +1273,53 @@
                   </div>
                 </section>
 
-                {/* Official Channels & Direct Study Links Strip */}
+                                  {/* Overall All-Quizzes Leaderboard on Front Page */}
+                  <section className="brand-card rounded-3xl overflow-hidden border-t-4 border-t-gold">
+                    <div className="chapter-gradient px-5 py-4 flex flex-wrap items-center justify-between gap-2 text-ivory">
+                      <div>
+                        <div className="text-[11px] font-extrabold uppercase text-goldPale">All-Quizzes Cumulative Standings</div>
+                        <h3 className="font-serif text-lg md:text-xl font-black text-white">🏆 Overall Platform Leaderboard</h3>
+                      </div>
+                      <span className="px-3 py-1 rounded-full bg-gold text-plumNavy text-xs font-black">
+                        Top {Math.min(10, computedOverallLeaderboard.length)} Across All Quizzes
+                      </span>
+                    </div>
+                    <div className="p-4 overflow-x-auto">
+                      {computedOverallLeaderboard.length === 0 ? (
+                        <p className="text-center text-xs font-semibold text-charcoal/70 py-4">
+                          No attempts recorded across quizzes yet. Be the first to claim Rank #1!
+                        </p>
+                      ) : (
+                        <table className="w-full text-left border-collapse text-xs md:text-sm">
+                          <thead>
+                            <tr className="bg-plumNavy text-goldPale uppercase text-[11px]">
+                              <th className="py-2.5 px-3 rounded-tl-xl">Rank</th>
+                              <th className="py-2.5 px-3">Student</th>
+                              <th className="py-2.5 px-3 text-center">Quizzes</th>
+                              <th className="py-2.5 px-3 text-center">Accuracy</th>
+                              <th className="py-2.5 px-3 text-right rounded-tr-xl">Total Score</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gold/20">
+                            {computedOverallLeaderboard.slice(0, 10).map((row, idx) => {
+                              const medal = idx === 0 ? '🥇 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : `#${idx + 1}`;
+                              return (
+                                <tr key={idx} className="hover:bg-ivory">
+                                  <td className="py-2.5 px-3 font-black text-plum">{medal}</td>
+                                  <td className="py-2.5 px-3 font-bold text-navy">{row.studentName}</td>
+                                  <td className="py-2.5 px-3 text-center font-semibold text-plumMid">{row.quizzesCompleted}</td>
+                                  <td className="py-2.5 px-3 text-center font-extrabold text-tealBrand">{row.overallAccuracy}%</td>
+                                  <td className="py-2.5 px-3 text-right font-black text-crimson">{row.totalScore} / {row.totalMaxScore}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* Official Channels & Direct Study Links Strip */}
                 <section className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                   <a
                     href={BRAND_ASSETS.youtubeUrl}
@@ -1280,9 +1545,22 @@
                             )}
                           </div>
 
-                          <span className="text-xs font-bold text-plumMid">
-                            {selectedOpt !== undefined ? "✅ Answered" : "⚪ Unattempted (0 Marks)"}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleSaveQuestion(activeQuiz, q)}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-extrabold border transition-colors ${
+                                isQuestionSaved(activeQuiz.id, q)
+                                  ? 'bg-gold text-plumNavy border-gold'
+                                  : 'bg-ivory text-plum border-gold/40 hover:bg-goldPale/50'
+                              }`}
+                            >
+                              {isQuestionSaved(activeQuiz.id, q) ? "★ Saved" : "🔖 Save Q"}
+                            </button>
+                            <span className="text-xs font-bold text-plumMid">
+                              {selectedOpt !== undefined ? "✅ Answered" : "⚪ Unattempted (0 Marks)"}
+                            </span>
+                          </div>
                         </div>
 
                         {/* Question Text (English / Hindi / Both) + Optional Diagram/Image */}
@@ -1533,7 +1811,7 @@
 
                   {/* All 7 Required Metrics Grid */}
                   <div className="p-6 md:p-8 space-y-6">
-                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
                       {/* 1. Student's Name */}
                       <div className="p-3.5 rounded-2xl bg-ivory border border-gold/40">
                         <div className="text-[11px] font-bold uppercase text-plumMid">1. Student Name</div>
@@ -1579,7 +1857,36 @@
                           {lastResult.finalScore} <span className="text-xs font-normal text-goldPale">/ {lastResult.maxScore}</span>
                         </div>
                       </div>
+
+                      {/* 8. Accuracy % */}
+                      <div className="p-3.5 rounded-2xl bg-tealBrand/10 border border-tealBrand/40">
+                        <div className="text-[11px] font-extrabold uppercase text-tealBrand">8. Accuracy</div>
+                        <div className="text-xl font-black text-tealBrand mt-1">
+                          {lastResult.accuracy !== undefined ? `${lastResult.accuracy}%` : "0%"}
+                        </div>
+                      </div>
                     </div>
+
+                                        {/* Relevant Class Lecture Link at End of Quiz */}
+                    {(lastResult.youtubeUrl || (activeQuiz && activeQuiz.youtubeUrl)) && (
+                      <div className="p-4 rounded-2xl bg-red-50 border-2 border-ytRed/30 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">📺</span>
+                          <div>
+                            <div className="text-[11px] font-extrabold uppercase text-ytRed">Revise This Topic</div>
+                            <div className="text-sm font-black text-navy">Watch the Relevant Class Lecture for {lastResult.quizTitle}</div>
+                          </div>
+                        </div>
+                        <a
+                          href={lastResult.youtubeUrl || activeQuiz.youtubeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-4 py-2 rounded-xl bg-ytRed hover:bg-crimson text-white font-extrabold text-xs shadow transition-colors"
+                        >
+                          Watch Lecture on YouTube →
+                        </a>
+                      </div>
+                    )}
 
                     {/* Action Bar: View Full Leaderboard | Copy Score for Telegram | Retry */}
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gold/30">
@@ -1588,7 +1895,7 @@
                           onClick={() => {
                             const pct = lastResult.maxScore > 0 ? Math.round((lastResult.finalScore / lastResult.maxScore) * 100) : 0;
                             const tier = getScoreTier(pct);
-                            const summary = `${tier.emoji} *DSSSB TGT by AarG – Quiz Scorecard*\n📘 *Quiz:* ${lastResult.quizTitle}\n👤 *Student:* ${lastResult.studentName}\n🎖️ *Rank:* #${currentStudentRank || 1} (out of ${Math.max(1, activeLeaderboard.length)})\n✅ *Correct:* ${lastResult.correctCount} | ❌ *Wrong:* ${lastResult.incorrectCount} | ⚪ *Skipped:* ${lastResult.unattemptedCount}\n➖ *Negative Deducted:* ${formatDeduction(lastResult.negativeDeducted)}\n🎯 *Final Score:* *${lastResult.finalScore} / ${lastResult.maxScore}* (${pct}%)`;
+                            const summary = `${tier.emoji} *DSSSB TGT by AarG – Quiz Scorecard*\n📘 *Quiz:* ${lastResult.quizTitle}\n👤 *Student:* ${lastResult.studentName}\n🎖️ *Rank:* #${currentStudentRank || 1} (out of ${Math.max(1, activeLeaderboard.length)})\n✅ *Correct:* ${lastResult.correctCount} | ❌ *Wrong:* ${lastResult.incorrectCount} | ⚪ *Skipped:* ${lastResult.unattemptedCount}\n➖ *Negative Deducted:* ${formatDeduction(lastResult.negativeDeducted)}\n🎯 *Final Score:* *${lastResult.finalScore} / ${lastResult.maxScore}* (${pct}%) | 🎯 *Accuracy:* ${lastResult.accuracy || 0}%`;
                             copyToClipboardSafe(summary, "Scorecard copied! Ready to share on Telegram.");
                           }}
                           className="px-4 py-2.5 rounded-xl bg-crimson hover:bg-plum text-ivory font-bold text-xs flex items-center gap-2 shadow"
@@ -1868,6 +2175,159 @@
           {/* =====================================================================
               BOTTOM RUNNING FOOTER (Tricolor Top Rule + 3 Balanced Zones)
           ===================================================================== */}
+                    {/* Student Login / Register Modal */}
+          {showAuthModal && (
+            <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl max-w-md w-full p-6 border-t-4 border-t-crimson shadow-2xl space-y-4 animate-fade">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-serif text-xl font-black text-navy">
+                    {authMode === 'register' ? 'Create Permanent Profile' : 'Student Login'}
+                  </h3>
+                  <button type="button" onClick={() => setShowAuthModal(false)} className="text-charcoal/60 hover:text-crimson font-black text-lg">✕</button>
+                </div>
+                <div className="grid grid-cols-2 gap-2 bg-ivory p-1 rounded-xl border border-gold/30 text-xs font-extrabold">
+                  <button type="button" onClick={() => setAuthMode('login')} className={`py-2 rounded-lg ${authMode === 'login' ? 'bg-plum text-white' : 'text-navy'}`}>Sign In</button>
+                  <button type="button" onClick={() => setAuthMode('register')} className={`py-2 rounded-lg ${authMode === 'register' ? 'bg-plum text-white' : 'text-navy'}`}>New Account</button>
+                </div>
+                <form onSubmit={handleAuthSubmit} className="space-y-3">
+                  {authMode === 'register' && (
+                    <div>
+                      <label className="block text-xs font-bold text-plum mb-1">Full Name (shown on Leaderboard)</label>
+                      <input type="text" required value={authFullName} onChange={e => setAuthFullName(e.target.value)} placeholder="e.g. Aarav Sharma" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
+                    </div>
+                  )}
+                  <div>
+                    <label className="block text-xs font-bold text-plum mb-1">Username or Email</label>
+                    <input type="text" required value={authUsername} onChange={e => setAuthUsername(e.target.value)} placeholder="e.g. aarav_tgt" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-plum mb-1">Password</label>
+                    <input type="password" required minLength={4} value={authPassword} onChange={e => setAuthPassword(e.target.value)} placeholder="At least 4 characters" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
+                  </div>
+                  <button type="submit" disabled={authBusy} className="w-full py-3 rounded-xl bg-crimson hover:bg-plum text-ivory font-extrabold text-sm shadow transition-colors disabled:opacity-50">
+                    {authBusy ? 'Please wait...' : (authMode === 'register' ? 'Create Account & Sign In' : 'Sign In to Profile')}
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* Permanent Student Profile Modal (Overview | Attempt History | Saved Questions) */}
+          {showProfileModal && userProfile && (
+            <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden border-t-4 border-t-gold shadow-2xl animate-fade">
+                <div className="chapter-gradient px-6 py-4 text-ivory flex items-center justify-between">
+                  <div>
+                    <div className="text-[11px] font-extrabold uppercase text-goldPale">Permanent Student Profile</div>
+                    <h3 className="font-serif text-xl font-black text-white">{userProfile.fullName} <span className="text-xs font-sans text-goldPale">(@{userProfile.username})</span></h3>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={handleLogout} className="px-3 py-1.5 rounded-lg bg-crimson text-white text-xs font-bold">Logout</button>
+                    <button type="button" onClick={() => setShowProfileModal(false)} className="px-2 py-1 text-goldPale hover:text-white font-black text-lg">✕</button>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 px-6 pt-4 border-b border-gold/25 pb-3 text-xs font-extrabold">
+                  <button type="button" onClick={() => setProfileTab('overview')} className={`px-3.5 py-2 rounded-xl ${profileTab === 'overview' ? 'bg-plum text-white' : 'bg-ivory text-navy'}`}>📊 Overview</button>
+                  <button type="button" onClick={() => setProfileTab('history')} className={`px-3.5 py-2 rounded-xl ${profileTab === 'history' ? 'bg-plum text-white' : 'bg-ivory text-navy'}`}>🕒 Attempt History ({attemptHistory.length})</button>
+                  <button type="button" onClick={() => setProfileTab('saved')} className={`px-3.5 py-2 rounded-xl ${profileTab === 'saved' ? 'bg-plum text-white' : 'bg-ivory text-navy'}`}>🔖 Saved Questions ({savedQuestions.length})</button>
+                </div>
+
+                <div className="p-6 overflow-y-auto flex-1 space-y-4">
+                  {profileTab === 'overview' && (() => {
+                    const totalCorrect = attemptHistory.reduce((s, a) => s + Number(a.correctCount || 0), 0);
+                    const totalAtt = attemptHistory.reduce((s, a) => s + Number(a.correctCount || 0) + Number(a.incorrectCount || 0), 0);
+                    const avgAcc = totalAtt > 0 ? Math.round((totalCorrect / totalAtt) * 100) : 0;
+                    const totalScore = attemptHistory.reduce((s, a) => s + Number(a.finalScore || 0), 0).toFixed(2);
+                    return (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div className="p-4 rounded-2xl bg-ivory border border-gold/40">
+                          <div className="text-[11px] font-bold uppercase text-plumMid">Quizzes Taken</div>
+                          <div className="text-2xl font-black text-navy mt-1">{attemptHistory.length}</div>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-tealBrand/10 border border-tealBrand/30">
+                          <div className="text-[11px] font-bold uppercase text-tealBrand">Overall Accuracy</div>
+                          <div className="text-2xl font-black text-tealBrand mt-1">{avgAcc}%</div>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-crimson/10 border border-crimson/30">
+                          <div className="text-[11px] font-bold uppercase text-crimson">Cumulative Score</div>
+                          <div className="text-2xl font-black text-crimson mt-1">{totalScore}</div>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-amber-50 border border-gold">
+                          <div className="text-[11px] font-bold uppercase text-navy">Saved Questions</div>
+                          <div className="text-2xl font-black text-navy mt-1">{savedQuestions.length}</div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {profileTab === 'history' && (
+                    attemptHistory.length === 0 ? (
+                      <p className="text-sm text-charcoal/70 text-center py-6">No quiz attempts recorded yet.</p>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {attemptHistory.map((h, i) => (
+                          <div key={i} className="p-4 rounded-2xl bg-ivory border border-gold/30 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                              <div className="font-bold text-navy text-sm">{h.quizTitle}</div>
+                              <div className="text-xs text-charcoal/70">{h.timestamp} • ✅ {h.correctCount} | ❌ {h.incorrectCount} | ⚪ {h.unattemptedCount}</div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="px-2.5 py-1 rounded-lg bg-tealBrand/10 text-tealBrand font-extrabold text-xs">Acc: {h.accuracy || 0}%</span>
+                              <span className="font-black text-crimson text-sm">{h.finalScore} / {h.maxScore}</span>
+                              {h.youtubeUrl && (
+                                <a href={h.youtubeUrl} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-ytRed text-white text-xs font-bold">📺 Lecture</a>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  )}
+
+                  {profileTab === 'saved' && (
+                    savedQuestions.length === 0 ? (
+                      <p className="text-sm text-charcoal/70 text-center py-6">No saved questions yet. Click "🔖 Save Q" on any question to bookmark it here.</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {savedQuestions.map((item, i) => (
+                          <div key={i} className="p-4 rounded-2xl bg-ivory border border-gold/40 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-extrabold uppercase text-plum">{item.quizTitle}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleSaveQuestion({ id: item.quizId, title: item.quizTitle }, item.question)}
+                                className="text-xs font-bold text-crimson hover:underline"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                            <div className="font-bold text-navy text-sm">{item.question.questionEn}</div>
+                            {item.question.questionHi && item.question.questionHi !== item.question.questionEn && (
+                              <div className="text-xs text-plumMid font-semibold">{item.question.questionHi}</div>
+                            )}
+                            {item.question.imageUrl && (
+                              <img src={item.question.imageUrl} alt="Saved question diagram" className="max-h-48 rounded-xl border border-gold/30" />
+                            )}
+                            {Array.isArray(item.question.optionsEn) && (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs pt-1">
+                                {item.question.optionsEn.map((opt, oi) => (
+                                  <div key={oi} className={`px-2.5 py-1.5 rounded-lg border ${item.question.correctIndex === oi ? 'bg-tealBrand/15 border-tealBrand font-bold text-tealBrand' : 'bg-white border-gold/25 text-navy'}`}>
+                                    <strong>{['A','B','C','D'][oi]}.</strong> {opt}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Non-Blocking Toast Notification (Q1/Q2/Q3) */}
           {toast && (
             <div className={`fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center gap-2.5 animate-fade ${
