@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DSSSB TGT by AarG | PYQs &amp; Mock Tests – Everyday Practice Quiz</title>
+  <title>DSSSB TGT by AarG | PYQs &amp; Mock Tests - Everyday Practice Quiz</title>
   <meta name="description" content="Free bilingual (Hindi &amp; English) DSSSB TGT Previous Year Questions (PYQs), topic-wise mock tests with official negative marking, instant scorecards, and live rank leaderboards.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://mohitgaurrgnul.github.io/QuizzerPlatform/">
@@ -40,6 +40,8 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Identity Services (Sign in with Google) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <!-- KaTeX (Math & Chemical Equations) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
@@ -139,6 +141,7 @@
     // 1. CONFIGURATION: PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
     // ============================================================================
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwrZII_4oVE3GjClI84sMhxNWNVXl7NYzdpnyQb5lhWJXPQ3pJdHn1GneQQ_HM1BsHh/exec";
+    const GOOGLE_CLIENT_ID = "YOUR_CLIENT_ID.apps.googleusercontent.com";
 
     // Image & Audio paths (place files in the same GitHub folder as index.html)
     const BRAND_ASSETS = {
@@ -155,7 +158,7 @@
       {
         minPct: 90,
         badge: "Selection Zone • Topper Tier",
-        emoji: "🏆🔥",
+        emoji: "",
         quoteEn: "Outstanding mastery! Keep this precision and the DSSSB seat is yours.",
         quoteHi: "अद्भुत प्रदर्शन! यही सटीकता बनाए रखें, चयन निश्चित है।",
         imageUrl: "./tier-90.png",
@@ -164,7 +167,7 @@
       {
         minPct: 75,
         badge: "Strong Contender • 75%+ Club",
-        emoji: "🌟💪",
+        emoji: "",
         quoteEn: "Great accuracy! Polish the few missed PYQs to cross the 90% mark.",
         quoteHi: "बहुत बढ़िया! छूटे हुए प्रश्नों का रिवीजन करें और 90%+ पार करें।",
         imageUrl: "./tier-75.png",
@@ -173,7 +176,7 @@
       {
         minPct: 50,
         badge: "Solid Foundation • Keep Building",
-        emoji: "👍📚",
+        emoji: "",
         quoteEn: "Good effort! Review the Answer Key below and re-attempt to sharpen speed.",
         quoteHi: "अच्छा प्रयास! नीचे दिए गए सही उत्तर देखें और दोबारा अभ्यास करें।",
         imageUrl: "./tier-50.png",
@@ -182,7 +185,7 @@
       {
         minPct: -999,
         badge: "Comeback Mode • Revise & Conquer",
-        emoji: "💡🚀",
+        emoji: "",
         quoteEn: "Every topper started here. Watch the class video once more and crush the next attempt!",
         quoteHi: "हर टॉपर यहीं से शुरू करता है। क्लास वीडियो फिर देखें और अगला प्रयास जीतें!",
         imageUrl: "./tier-low.png",
@@ -190,7 +193,7 @@
       }
     ];
 
-    const getScoreTier = (pct) => SCORE_TIERS.find(t => pct >= t.minPct) || SCORE_TIERS[SCORE_TIERS.length - 1];
+    const getScoreTier = (pct) =>SCORE_TIERS.find(t =>pct >= t.minPct) || SCORE_TIERS[SCORE_TIERS.length - 1];
 
     // Persistent anonymous browser ID to prevent name-collision leaderboard overwrites (S3)
     const getClientId = () => {
@@ -203,7 +206,7 @@
     };
 
     // Format negative deductions without awkward "-0" (B3)
-    const formatDeduction = (val) => (Number(val) > 0 ? `-${val}` : "0");
+    const formatDeduction = (val) => (Number(val) >0 ? `-${val}` : "0");
 
     // ============================================================================
     // 2. BUILT-IN SAMPLE BILINGUAL QUIZ (Failsafe / Instant Preview)
@@ -219,7 +222,7 @@
         titleHi: "वीडियो-आधारित क्विज़",
         descEn: "Practice MCQs directly aligned with each YouTube class lecture for immediate concept lock-in.",
         descHi: "प्रत्येक यूट्यूब क्लास लेक्चर पर आधारित परीक्षा-स्तरीय बहुविकल्पीय प्रश्न।",
-        icon: "🎬",
+        icon: "",
         accent: "border-t-ytRed"
       },
       {
@@ -228,7 +231,7 @@
         titleHi: "मिनी मॉक टेस्ट",
         descEn: "Focused chapter-wise mini mock tests to build speed, accuracy, and negative-marking discipline.",
         descHi: "गति, सटीकता और नेगेटिव मार्किंग अनुशासन के लिए अध्याय-वार मिनी मॉक टेस्ट।",
-        icon: "⚡",
+        icon: "",
         accent: "border-t-gold"
       },
       {
@@ -237,7 +240,7 @@
         titleHi: "पिछले वर्षों के प्रश्न (PYQ-आधारित मॉक)",
         descEn: "Authentic DSSSB TGT Natural Science previous-year question sets organized chapter by chapter.",
         descHi: "अध्याय-वार व्यवस्थित वास्तविक DSSSB TGT प्राकृतिक विज्ञान पिछले वर्षों के प्रश्न।",
-        icon: "📘",
+        icon: "",
         accent: "border-t-crimson"
       }
     ];
@@ -250,7 +253,7 @@
       { id: 5, titleEn: "Gravitation: Work, Energy and Power", titleHi: "गुरुत्वाकर्षण: कार्य, ऊर्जा एवं शक्ति" },
       { id: 6, titleEn: "Floatation", titleHi: "प्लवन (Floatation)" },
       { id: 7, titleEn: "Sound", titleHi: "ध्वनि" },
-      { id: 8, titleEn: "Matter – Nature and Behaviour: States of Matter", titleHi: "पदार्थ – प्रकृति एवं व्यवहार: पदार्थ की अवस्थाएँ" },
+      { id: 8, titleEn: "Matter - Nature and Behaviour: States of Matter", titleHi: "पदार्थ - प्रकृति एवं व्यवहार: पदार्थ की अवस्थाएँ" },
       { id: 9, titleEn: "Structure of Atom", titleHi: "परमाणु की संरचना" },
       { id: 10, titleEn: "Periodic Classification of Elements", titleHi: "तत्वों का आवर्त वर्गीकरण" },
       { id: 11, titleEn: "Chemical Substances", titleHi: "रासायनिक पदार्थ" },
@@ -290,14 +293,14 @@
       }
       const hay = `${quiz.id || ""} ${quiz.title || ""} ${quiz.topic || ""}`.toLowerCase();
       for (const ch of SYLLABUS_CHAPTERS) {
-        const key = ch.titleEn.toLowerCase().split(":")[0].split("–")[0].trim();
+        const key = ch.titleEn.toLowerCase().split(":")[0].split("-")[0].trim();
         if (key.length >= 4 && hay.includes(key)) return ch.id;
       }
       return 37;
     };
 
     const inferCategoryId = (quiz) => {
-      if (quiz.categoryId && MOCK_CATEGORIES.some(c => c.id === quiz.categoryId)) {
+      if (quiz.categoryId && MOCK_CATEGORIES.some(c =>c.id === quiz.categoryId)) {
         return quiz.categoryId;
       }
       const hay = `${quiz.id || ""} ${quiz.title || ""} ${quiz.topic || ""}`.toLowerCase();
@@ -387,7 +390,7 @@
     // ============================================================================
     const FallbackBrandLogo = ({ size = "w-14 h-14" }) => (
       <div className={`${size} rounded-full bg-ivory border-2 border-gold shadow-md flex flex-col items-center justify-center p-1 text-center shrink-0 select-none`} style={{ borderColor: '#8c1428', boxShadow: '0 0 0 2px #d4931d' }}>
-        <span className="text-[8px] leading-none">💡📖</span>
+        <span className="text-[8px] leading-none"></span>
         <span className="font-extrabold text-[8px] tracking-tighter text-crimson leading-tight mt-0.5">DSSSB TGT</span>
         <span className="text-[7px] font-serif italic text-plum bg-crimson text-goldPale px-1.5 rounded-sm leading-tight">by AarG</span>
       </div>
@@ -400,7 +403,7 @@
         <img
           src={BRAND_ASSETS.logoUrl}
           alt="DSSSB TGT by AarG"
-          onError={() => setErr(true)}
+          onError={() =>setErr(true)}
           className={`${className} ${oval ? 'rounded-full object-contain' : 'rounded-full object-cover'} border-2 border-gold shadow-md bg-ivory shrink-0`}
         />
       );
@@ -421,7 +424,7 @@
 
     // Helper to normalize questions whether coming from old Google Sheet or new Bilingual Sheet
     const normalizeQuiz = (rawQuiz) => {
-      const pos = Number(rawQuiz.positiveMarks) > 0 ? Number(rawQuiz.positiveMarks) : 1.0;
+      const pos = Number(rawQuiz.positiveMarks) >0 ? Number(rawQuiz.positiveMarks) : 1.0;
       const neg = rawQuiz.negativeMarks !== undefined && rawQuiz.negativeMarks !== "" ? Number(rawQuiz.negativeMarks) : 0.25;
       const qs = (rawQuiz.questions || []).map((q, idx) => {
         const qEn = q.questionEn || q.question || "";
@@ -503,20 +506,20 @@
       const getChapterMocks = (catId, chId) =>
         quizzes.filter(q => (q.categoryId || inferCategoryId(q)) === catId && Number(q.chapterId || inferChapterId(q)) === Number(chId));
 
-      const activeCategoryObj = MOCK_CATEGORIES.find(c => c.id === selectedCategoryId) || null;
-      const activeChapterObj = SYLLABUS_CHAPTERS.find(c => c.id === Number(selectedChapterId)) || null;
+      const activeCategoryObj = MOCK_CATEGORIES.find(c =>c.id === selectedCategoryId) || null;
+      const activeChapterObj = SYLLABUS_CHAPTERS.find(c =>c.id === Number(selectedChapterId)) || null;
       const [quizzes, setQuizzes] = useState(SAMPLE_QUIZZES.map(normalizeQuiz));
       const [isLoading, setIsLoading] = useState(false);
 
       // Student Profile & Language Preference ('EN' | 'HI' | 'BOTH')
-      const [studentName, setStudentName] = useState(() => localStorage.getItem('dsssb_student_name') || '');
-      const [language, setLanguage] = useState(() => localStorage.getItem('dsssb_lang') || 'BOTH');
+      const [studentName, setStudentName] = useState(() =>localStorage.getItem('dsssb_student_name') || '');
+      const [language, setLanguage] = useState(() =>localStorage.getItem('dsssb_lang') || 'BOTH');
       const [nameError, setNameError] = useState('');
 
       // Active Quiz Session
       const [activeQuiz, setActiveQuiz] = useState(null);
       const [currentQIndex, setCurrentQIndex] = useState(0);
-      // userAnswers: object mapping questionIndex -> selectedOptionIndex (0..3) or undefined if unattempted
+      // userAnswers: object mapping questionIndex ->selectedOptionIndex (0..3) or undefined if unattempted
       const [userAnswers, setUserAnswers] = useState({});
       const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
 
@@ -528,7 +531,7 @@
       const [toast, setToast] = useState(null);
       const [lightboxImage, setLightboxImage] = useState(null);
       // --- v2: Student Profile, Auth, Overall Leaderboard, Attempt History & Saved Questions ---
-      const [authToken, setAuthToken] = useState(() => localStorage.getItem('dsssb_auth_token') || "");
+      const [authToken, setAuthToken] = useState(() =>localStorage.getItem('dsssb_auth_token') || "");
       const [userProfile, setUserProfile] = useState(() => {
         try { return JSON.parse(localStorage.getItem('dsssb_user_profile') || "null"); } catch { return null; }
       });
@@ -538,6 +541,83 @@
       const [authFullName, setAuthFullName] = useState("");
       const [authPassword, setAuthPassword] = useState("");
       const [authBusy, setAuthBusy] = useState(false);
+      // --- v4: Google Account Login & Mandatory Profile Auto-Name Sync ---
+      const googleBtnRef = useRef(null);
+
+      // Always keep studentName automatically synced to permanent profile fullName
+      useEffect(() => {
+        if (userProfile && userProfile.fullName) {
+          setStudentName(userProfile.fullName);
+        }
+      }, [userProfile, view, activeQuiz]);
+
+      const handleGoogleCredentialResponse = async (response) => {
+        if (!response || !response.credential) {
+          showToast("Google sign-in did not return a credential.", "error");
+          return;
+        }
+        setAuthBusy(true);
+        try {
+          const res = await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "googleLogin", credential: response.credential })
+          });
+          const data = await res.json();
+          if (data && data.status === 'ok') {
+            setAuthToken(data.token);
+            setUserProfile(data.user);
+            setStudentName(data.user.fullName);
+            localStorage.setItem('dsssb_auth_token', data.token);
+            localStorage.setItem('dsssb_user_profile', JSON.stringify(data.user));
+            if (Array.isArray(data.attemptHistory)) {
+              setAttemptHistory(data.attemptHistory);
+              localStorage.setItem('dsssb_attempt_history', JSON.stringify(data.attemptHistory));
+            }
+            if (Array.isArray(data.savedQuestions)) {
+              setSavedQuestions(data.savedQuestions);
+              localStorage.setItem('dsssb_saved_questions', JSON.stringify(data.savedQuestions));
+            }
+            setShowAuthModal(false);
+            showToast(`Signed in as ${data.user.fullName}.`, "success");
+          } else {
+            showToast((data && data.message) || "Google sign-in failed.", "error");
+          }
+        } catch (err) {
+          showToast("Could not verify Google account with server.", "error");
+        }
+        setAuthBusy(false);
+      };
+
+      // Render official Google Sign-In button whenever unauthenticated gate or auth modal is visible
+      useEffect(() => {
+        if (userProfile) return;
+        if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.includes("PASTE_YOUR")) return;
+        let tries = 0;
+        const timer = setInterval(() => {
+          tries += 1;
+          if (window.google && window.google.accounts && window.google.accounts.id && googleBtnRef.current) {
+            clearInterval(timer);
+            try {
+              window.google.accounts.id.initialize({
+                client_id: GOOGLE_CLIENT_ID,
+                callback: handleGoogleCredentialResponse
+              });
+              googleBtnRef.current.innerHTML = "";
+              window.google.accounts.id.renderButton(googleBtnRef.current, {
+                theme: "outline",
+                size: "large",
+                width: 320,
+                text: "continue_with",
+                shape: "rectangular"
+              });
+            } catch (e) {}
+          } else if (tries >25) {
+            clearInterval(timer);
+          }
+        }, 250);
+        return () =>clearInterval(timer);
+      }, [userProfile, showAuthModal, authMode]);
 
       const [showProfileModal, setShowProfileModal] = useState(false);
       const [profileTab, setProfileTab] = useState('overview');
@@ -640,14 +720,14 @@
       };
 
       const makeQKey = (quizId, q) => `${quizId}::${q.id}`;
-      const isQuestionSaved = (quizId, q) => savedQuestions.some(item => item.qKey === makeQKey(quizId, q));
+      const isQuestionSaved = (quizId, q) =>savedQuestions.some(item =>item.qKey === makeQKey(quizId, q));
 
       const handleToggleSaveQuestion = async (quizObj, q) => {
         const qKey = makeQKey(quizObj.id, q);
         const already = isQuestionSaved(quizObj.id, q);
         // Optimistic local update
         const nextLocal = already
-          ? savedQuestions.filter(item => item.qKey !== qKey)
+          ? savedQuestions.filter(item =>item.qKey !== qKey)
           : [{ quizId: quizObj.id, quizTitle: quizObj.title, qKey, question: q, savedAt: new Date().toLocaleDateString() }, ...savedQuestions];
         setSavedQuestions(nextLocal);
         localStorage.setItem('dsssb_saved_questions', JSON.stringify(nextLocal));
@@ -681,7 +761,7 @@
       };
 
       const computedOverallLeaderboard = useMemo(() => {
-        if (overallLeaderboard && overallLeaderboard.length > 0) return overallLeaderboard;
+        if (overallLeaderboard && overallLeaderboard.length >0) return overallLeaderboard;
         const map = {};
         Object.values(leaderboards || {}).forEach(list => {
           (list || []).forEach(e => {
@@ -698,8 +778,8 @@
           });
         });
         return Object.values(map)
-          .map(o => ({ ...o, overallAccuracy: o.totalAttempted > 0 ? Math.round((o.totalCorrect / o.totalAttempted) * 100) : 0 }))
-          .sort((a, b) => b.totalScore - a.totalScore || b.overallAccuracy - a.overallAccuracy);
+          .map(o => ({ ...o, overallAccuracy: o.totalAttempted >0 ? Math.round((o.totalCorrect / o.totalAttempted) * 100) : 0 }))
+          .sort((a, b) =>b.totalScore - a.totalScore || b.overallAccuracy - a.overallAccuracy);
       }, [overallLeaderboard, leaderboards]);
 
       const showToast = (message, type = 'info') => {
@@ -730,7 +810,7 @@
       };
 
       const computedUniquePlayers = useMemo(() => {
-        if (uniquePlayers > 0) return uniquePlayers;
+        if (uniquePlayers >0) return uniquePlayers;
         const names = new Set();
         Object.values(leaderboards || {}).forEach(list => {
           if (Array.isArray(list)) {
@@ -758,7 +838,7 @@
             });
           } catch (e) {}
         }, 40);
-        return () => clearTimeout(timer);
+        return () =>clearTimeout(timer);
       });
       const [portraitError, setPortraitError] = useState(false);
 
@@ -774,7 +854,7 @@
           const res = await fetch(GOOGLE_SCRIPT_URL);
           const data = await res.json();
           if (data && data.status === 'ok') {
-            if (Array.isArray(data.quizzes) && data.quizzes.length > 0) {
+            if (Array.isArray(data.quizzes) && data.quizzes.length >0) {
               const normalized = data.quizzes.map(normalizeQuiz);
               setQuizzes(normalized);
               checkDirectQuizLink(normalized);
@@ -791,7 +871,7 @@
           }
         } catch (err) {
           console.warn("Using built-in sample quiz (Google Script offline or unconfigured).");
-          showToast("Live sheet unreachable — showing offline practice quiz.", "warn");
+          showToast("Live sheet unreachable - showing offline practice quiz.", "warn");
         }
         setIsLoading(false);
       };
@@ -800,9 +880,9 @@
       const checkDirectQuizLink = (quizList) => {
         const params = new URLSearchParams(window.location.search);
         const targetQuizId = params.get('quiz');
-        if (targetQuizId && quizList.length > 0) {
+        if (targetQuizId && quizList.length >0) {
           const found = quizList.find(
-            q => q.id.toLowerCase() === targetQuizId.toLowerCase() ||
+            q =>q.id.toLowerCase() === targetQuizId.toLowerCase() ||
                  q.title.toLowerCase().includes(targetQuizId.toLowerCase())
           );
           if (found) {
@@ -848,7 +928,7 @@
         if (e) e.stopPropagation();
         const baseUrl = window.location.origin + window.location.pathname;
         const shareUrl = `${baseUrl}?quiz=${encodeURIComponent(quiz.id)}`;
-        const message = `📚 *DSSSB TGT by AarG – Everyday Practice Quiz*\n🎯 *Topic:* ${quiz.title}\n📝 *Pattern:* PYQs + Practice MCQs (Hindi & English) | Negative Marking (-${quiz.negativeMarks})\n\n🔗 *Attempt Quiz & Check Your Rank:* ${shareUrl}`;
+        const message = ` *DSSSB TGT by AarG - Everyday Practice Quiz*\n *Topic:* ${quiz.title}\n *Pattern:* PYQs + Practice MCQs (Hindi & English) | Negative Marking (-${quiz.negativeMarks})\n\n *Attempt Quiz & Check Your Rank:* ${shareUrl}`;
         copyToClipboardSafe(message, `Shareable quiz link copied! (${shareUrl})`);
       };
 
@@ -876,7 +956,7 @@
         }));
       };
 
-      // Clear selected option (makes question Unattempted -> 0 negative marking)
+      // Clear selected option (makes question Unattempted ->0 negative marking)
       const handleClearOption = () => {
         setUserAnswers(prev => {
           const copy = { ...prev };
@@ -891,7 +971,7 @@
         setIsSubmittingScore(true);
         const qs = activeQuiz.questions;
         const clientId = getClientId();
-        const isServerGraded = qs.some(q => q.correctIndex === null);
+        const isServerGraded = qs.some(q =>q.correctIndex === null);
         const posMark = Number(activeQuiz.positiveMarks) || 1.0;
         const negMark = Number(activeQuiz.negativeMarks) ?? 0.25;
 
@@ -956,7 +1036,7 @@
               setIsSubmittingScore(false);
               return;
             }
-            showToast("Score saved locally — live leaderboard sync pending.", "warn");
+            showToast("Score saved locally - live leaderboard sync pending.", "warn");
           }
         }
 
@@ -982,7 +1062,7 @@
           });
 
           const attemptedCount = correctCount + incorrectCount;
-          const accuracy = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+          const accuracy = attemptedCount >0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
           const positiveScore = +(correctCount * posMark).toFixed(2);
           const negativeDeducted = +(incorrectCount * negMark).toFixed(2);
           const finalScore = +(positiveScore - negativeDeducted).toFixed(2);
@@ -1017,13 +1097,13 @@
         // Ensure accuracy & youtubeUrl are always populated and recorded in Attempt History
         if (resultObj.accuracy === undefined) {
           const att = (resultObj.correctCount || 0) + (resultObj.incorrectCount || 0);
-          resultObj.accuracy = att > 0 ? Math.round(((resultObj.correctCount || 0) / att) * 100) : 0;
+          resultObj.accuracy = att >0 ? Math.round(((resultObj.correctCount || 0) / att) * 100) : 0;
         }
         if (!resultObj.youtubeUrl && activeQuiz && activeQuiz.youtubeUrl) {
           resultObj.youtubeUrl = activeQuiz.youtubeUrl;
         }
         setAttemptHistory(prev => {
-          const next = [resultObj, ...prev.filter(x => x.attemptId !== resultObj.attemptId)].slice(0, 100);
+          const next = [resultObj, ...prev.filter(x =>x.attemptId !== resultObj.attemptId)].slice(0, 100);
           localStorage.setItem('dsssb_attempt_history', JSON.stringify(next));
           return next;
         });
@@ -1031,7 +1111,7 @@
         setIsSubmittingScore(false);
         setView('result');
 
-        const pct = resultObj.maxScore > 0 ? (resultObj.finalScore / resultObj.maxScore) * 100 : 0;
+        const pct = resultObj.maxScore >0 ? (resultObj.finalScore / resultObj.maxScore) * 100 : 0;
         if (pct >= 50) {
           confetti({ particleCount: pct >= 90 ? 120 : 75, spread: 70, origin: { y: 0.6 } });
         }
@@ -1051,10 +1131,10 @@
           attemptId: resultObj.attemptId
         };
 
-        // Deduplicate by clientId (never overwrite another student by name — fixes S3)
+        // Deduplicate by clientId (never overwrite another student by name - fixes S3)
         setLeaderboards(prev => {
           const existing = prev[resultObj.quizId] || [];
-          const filtered = existing.filter(item => item.clientId !== entry.clientId);
+          const filtered = existing.filter(item =>item.clientId !== entry.clientId);
           const updatedList = [...filtered, entry].sort((a, b) => {
             if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
             if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
@@ -1081,7 +1161,7 @@
       const currentStudentRank = useMemo(() => {
         if (!studentName || activeLeaderboard.length === 0) return null;
         const idx = activeLeaderboard.findIndex(
-          row => row.studentName.trim().toLowerCase() === studentName.trim().toLowerCase()
+          row =>row.studentName.trim().toLowerCase() === studentName.trim().toLowerCase()
         );
         return idx !== -1 ? idx + 1 : null;
       }, [activeLeaderboard, studentName]);
@@ -1127,7 +1207,7 @@
             <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               {/* Left: Circular Brand Logo + Channel Name + Subtitle */}
               <div
-                onClick={() => setView('home')}
+                onClick={() =>setView('home')}
                 className="flex items-center gap-3.5 cursor-pointer group"
               >
                 <BrandLogoImg className="w-12 h-12 md:w-14 md:h-14" />
@@ -1149,19 +1229,19 @@
                 {/* Global Language Switcher */}
                 <div className="flex items-center bg-plumNavy/70 p-1 rounded-xl border border-gold/40 text-xs font-bold">
                   <button
-                    onClick={() => handleSelectLanguage('EN')}
+                    onClick={() =>handleSelectLanguage('EN')}
                     className={`px-2.5 py-1 rounded-lg transition-all ${language === 'EN' ? 'bg-gold text-plumNavy shadow' : 'text-goldPale hover:text-white'}`}
                   >
                     English
                   </button>
                   <button
-                    onClick={() => handleSelectLanguage('HI')}
+                    onClick={() =>handleSelectLanguage('HI')}
                     className={`px-2.5 py-1 rounded-lg transition-all ${language === 'HI' ? 'bg-gold text-plumNavy shadow' : 'text-goldPale hover:text-white'}`}
                   >
                     हिन्दी
                   </button>
                   <button
-                    onClick={() => handleSelectLanguage('BOTH')}
+                    onClick={() =>handleSelectLanguage('BOTH')}
                     className={`px-2.5 py-1 rounded-lg transition-all ${language === 'BOTH' ? 'bg-gold text-plumNavy shadow' : 'text-goldPale hover:text-white'}`}
                     title="Show both English and Hindi together"
                   >
@@ -1170,7 +1250,7 @@
                 </div>
 
                 <button
-                  onClick={() => setIsMuted(!isMuted)}
+                  onClick={() =>setIsMuted(!isMuted)}
                   className="p-2 rounded-xl bg-plumNavy/60 hover:bg-plumNavy text-goldPale border border-gold/30 transition-colors"
                   title={isMuted ? "Enable Background Music" : "Mute Background Music"}
                 >
@@ -1179,7 +1259,7 @@
 
                 {view !== 'home' && (
                   <button
-                    onClick={() => setView('home')}
+                    onClick={() =>setView('home')}
                     className="px-3 py-1.5 rounded-xl bg-ivory/15 hover:bg-ivory/25 text-ivory text-xs font-bold border border-gold/30"
                   >
                     {bi("Home", "होम")}
@@ -1193,6 +1273,78 @@
               MAIN CONTENT AREA
           ===================================================================== */}
           <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 md:py-8">
+            {!userProfile ? (
+              <section className="max-w-lg mx-auto my-8 brand-card rounded-3xl overflow-hidden border-t-4 border-t-crimson animate-fade">
+                <div className="chapter-gradient p-6 text-ivory">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-goldPale">
+                    {bi("Permanent Student Profile Required", "स्थायी छात्र प्रोफ़ाइल आवश्यक")}
+                  </div>
+                  <h2 className="font-serif text-2xl font-black text-white mt-1">
+                    {bi("Sign In to Access DSSSB TGT Mock Tests", "DSSSB TGT मॉक टेस्ट के लिए साइन इन करें")}
+                  </h2>
+                  <p className="text-xs text-goldPale mt-1.5 leading-relaxed">
+                    {bi(
+                      "Create or sign in to your permanent profile to unlock the 38-chapter Mock Test Series, live leaderboards, attempt history, accuracy analytics, and saved questions.",
+                      "38-अध्याय मॉक टेस्ट सीरीज़, लाइव लीडरबोर्ड, प्रयास इतिहास, सटीकता विश्लेषण और सहेजे गए प्रश्नों तक पहुँचने के लिए अपनी स्थायी प्रोफ़ाइल में साइन इन करें।"
+                    )}
+                  </p>
+                </div>
+
+                <div className="p-6 space-y-5">
+                  {/* Google Account Login */}
+                  <div className="space-y-2">
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-plum text-center">
+                      {bi("Recommended: One-Click Google Account Login", "अनुशंसित: गूगल खाते से साइन इन")}
+                    </div>
+                    <div className="flex justify-center">
+                      {GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.includes("PASTE_YOUR") ? (
+                        <div ref={googleBtnRef} className="min-h-[44px] flex items-center justify-center"></div>
+                      ) : (
+                        <div className="w-full p-3 rounded-xl bg-ivory border border-gold/50 text-center text-xs font-semibold text-plumMid">
+                          Google Sign-In is ready once GOOGLE_CLIENT_ID is added in configuration. Use Email/Password below in the meantime.
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 text-[11px] font-bold uppercase text-charcoal/50">
+                    <div className="flex-1 h-px bg-gold/30"></div>
+                    <span>{bi("or use credentials", "या क्रेडेंशियल से")}</span>
+                    <div className="flex-1 h-px bg-gold/30"></div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 bg-ivory p-1 rounded-xl border border-gold/30 text-xs font-extrabold">
+                    <button type="button" onClick={() =>setAuthMode('login')} className={`py-2 rounded-lg ${authMode === 'login' ? 'bg-plum text-white' : 'text-navy'}`}>
+                      {bi("Sign In", "साइन इन")}
+                    </button>
+                    <button type="button" onClick={() =>setAuthMode('register')} className={`py-2 rounded-lg ${authMode === 'register' ? 'bg-plum text-white' : 'text-navy'}`}>
+                      {bi("Create Profile", "नई प्रोफ़ाइल")}
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleAuthSubmit} className="space-y-3">
+                    {authMode === 'register' && (
+                      <div>
+                        <label className="block text-xs font-bold text-plum mb-1">{bi("Full Name (Permanent Leaderboard Name)", "पूरा नाम (लीडरबोर्ड हेतु)")}</label>
+                        <input type="text" required value={authFullName} onChange={e =>setAuthFullName(e.target.value)} placeholder="e.g. Aarav Sharma" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
+                      </div>
+                    )}
+                    <div>
+                      <label className="block text-xs font-bold text-plum mb-1">{bi("Email or Username", "ईमेल या यूज़रनेम")}</label>
+                      <input type="text" required value={authUsername} onChange={e =>setAuthUsername(e.target.value)} placeholder="e.g. aarav@example.com" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-plum mb-1">{bi("Password", "पासवर्ड")}</label>
+                      <input type="password" required minLength={4} value={authPassword} onChange={e =>setAuthPassword(e.target.value)} placeholder="At least 4 characters" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
+                    </div>
+                    <button type="submit" disabled={authBusy} className="w-full py-3 rounded-xl bg-crimson hover:bg-plum text-ivory font-extrabold text-sm shadow transition-colors disabled:opacity-50">
+                      {authBusy ? bi("Signing in...", "प्रतीक्षा करें...") : (authMode === 'register' ? bi("Create Permanent Profile", "स्थायी प्रोफ़ाइल बनाएँ") : bi("Sign In", "साइन इन करें"))}
+                    </button>
+                  </form>
+                </div>
+              </section>
+            ) : (
+            <>
 
             {/* -------------------------------------------------------------------
                 VIEW 1: HOME PAGE (HERO SPLIT + DAILY PYQ QUIZZES + OFFICIAL LINKS)
@@ -1205,14 +1357,14 @@
                     {/* Left Column (~58%) */}
                     <div className="lg:col-span-7 space-y-4">
                       <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-plum/10 text-plum font-extrabold text-xs uppercase tracking-wider border border-plum/20">
-                        <span>🎯 Daily Topic-Wise Evaluation</span>
-                        <span>•</span>
+                        <span>Daily Topic-Wise Evaluation</span>
+                        <span>|</span>
                         <span>Bilingual (Hindi &amp; English)</span>
                       </div>
 
                       <h2 className="font-serif text-2xl md:text-4xl font-black text-navy leading-tight">
                         {language === 'HI' ? (
-                          <>दैनिक <span className="text-crimson underline decoration-gold decoration-4 underline-offset-4">परीक्षा-स्तरीय अभ्यास</span> के साथ DSSSB TGT में महारत हासिल करें</>
+                          <>दैनिक <span className="text-crimson underline decoration-gold decoration-4 underline-offset-4">परीक्षा-स्तरीय अभ्यास</span>के साथ DSSSB TGT में महारत हासिल करें</>
                         ) : (
                           <>Master DSSSB TGT With Daily <span className="text-crimson underline decoration-gold decoration-4 underline-offset-4">Exam-Level Practice</span></>
                         )}
@@ -1225,17 +1377,17 @@
 
                       <p className="text-charcoal text-sm md:text-base leading-relaxed">
                         {language === 'HI'
-                          ? "सिलेबस पढ़ना केवल आधी लड़ाई है—असली परीक्षा के दबाव को संभालना ही ऑफर लेटर दिलाता है। आधिकारिक नेगेटिव मार्किंग, द्विभाषी सहायता और लाइव लीडरबोर्ड के साथ अध्याय-वार टेस्ट और वास्तविक मॉक का अभ्यास करें—ताकि परीक्षा का दिन भी एक और मॉक सत्र जैसा लगे।"
-                          : "Studying the syllabus is only half the battle—handling real exam pressure is what earns the offer letter. Practice through topic-wise tests and real-life mocks with official negative marking, bilingual support, and live leaderboards—so when exam day arrives, it feels like just another mock session."}
+                          ? "सिलेबस पढ़ना केवल आधी लड़ाई है - असली परीक्षा के दबाव को संभालना ही ऑफर लेटर दिलाता है। आधिकारिक नेगेटिव मार्किंग, द्विभाषी सहायता और लाइव लीडरबोर्ड के साथ अध्याय-वार टेस्ट और वास्तविक मॉक का अभ्यास करें - ताकि परीक्षा का दिन भी एक और मॉक सत्र जैसा लगे।"
+                          : "Studying the syllabus is only half the battle - handling real exam pressure is what earns the offer letter. Practice through topic-wise tests and real-life mocks with official negative marking, bilingual support, and live leaderboards - so when exam day arrives, it feels like just another mock session."}
                       </p>
                       {language === 'BOTH' && (
                         <p className="text-charcoal/85 text-xs md:text-sm leading-relaxed -mt-2">
-                          सिलेबस पढ़ना केवल आधी लड़ाई है—असली परीक्षा के दबाव को संभालना ही ऑफर लेटर दिलाता है। आधिकारिक नेगेटिव मार्किंग, द्विभाषी सहायता और लाइव लीडरबोर्ड के साथ अध्याय-वार टेस्ट और वास्तविक मॉक का अभ्यास करें—ताकि परीक्षा का दिन भी एक और मॉक सत्र जैसा लगे।
+                          सिलेबस पढ़ना केवल आधी लड़ाई है - असली परीक्षा के दबाव को संभालना ही ऑफर लेटर दिलाता है। आधिकारिक नेगेटिव मार्किंग, द्विभाषी सहायता और लाइव लीडरबोर्ड के साथ अध्याय-वार टेस्ट और वास्तविक मॉक का अभ्यास करें - ताकि परीक्षा का दिन भी एक और मॉक सत्र जैसा लगे।
                         </p>
                       )}
                       <div className="flex flex-wrap items-center gap-2.5">
                         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-tealBrand/10 border border-tealBrand/30 text-tealBrand font-extrabold text-xs">
-                          <span>👥 {bi("Unique Aspirants Tested", "कुल परीक्षार्थी")}:</span>
+                          <span> {bi("Unique Aspirants Tested", "कुल परीक्षार्थी")}:</span>
                           <span className="px-2 py-0.5 rounded-md bg-tealBrand text-white font-black">{computedUniquePlayers}</span>
                         </div>
                         {userProfile ? (
@@ -1244,8 +1396,8 @@
                             onClick={() => { setProfileTab('overview'); setShowProfileModal(true); syncProfileFromServer(); }}
                             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-plum text-goldPale hover:bg-crimson font-extrabold text-xs shadow-sm transition-colors"
                           >
-                            <span>👤 {userProfile.fullName}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-gold text-plumNavy text-[10px] font-black">🔖 {savedQuestions.length}</span>
+                            <span> {userProfile.fullName}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-gold text-plumNavy text-[10px] font-black"> {savedQuestions.length}</span>
                           </button>
                         ) : (
                           <button
@@ -1253,7 +1405,7 @@
                             onClick={() => { setAuthMode('login'); setShowAuthModal(true); }}
                             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-crimson hover:bg-plum text-ivory font-extrabold text-xs shadow-sm transition-colors"
                           >
-                            <span>🔐 Student Login / Permanent Profile</span>
+                            <span>Student Login / Permanent Profile</span>
                           </button>
                         )}
                       </div>
@@ -1299,7 +1451,7 @@
                             <img
                               src={BRAND_ASSETS.instructorPortraitUrl}
                               alt="DSSSB TGT by AarG Instructor"
-                              onError={() => setPortraitError(true)}
+                              onError={() =>setPortraitError(true)}
                               className="w-full h-64 object-contain bg-white pt-2"
                             />
                           ) : (
@@ -1365,25 +1517,25 @@
                         </span>
                       </div>
                       <span className="text-xs font-bold text-goldPale">
-                        📚 3 {bi("Categories", "श्रेणियाँ")} • 38 {bi("Chapters", "अध्याय")} • {quizzes.length} {bi(quizzes.length === 1 ? "Live Mock" : "Live Mocks", "लाइव मॉक")}
+                         3 {bi("Categories", "श्रेणियाँ")} • 38 {bi("Chapters", "अध्याय")} • {quizzes.length} {bi(quizzes.length === 1 ? "Live Mock" : "Live Mocks", "लाइव मॉक")}
                       </span>
                     </div>
 
                     <div className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
                       <div className="space-y-3">
                         <h4 className="font-serif text-2xl md:text-3xl font-black text-navy group-hover:text-crimson transition-colors">
-                          {bi("DSSSB TGT Natural Science – Part B Mock Test Series", "DSSSB TGT प्राकृतिक विज्ञान – भाग B मॉक टेस्ट सीरीज़")}
+                          {bi("DSSSB TGT Natural Science - Part B Mock Test Series", "DSSSB TGT प्राकृतिक विज्ञान - भाग B मॉक टेस्ट सीरीज़")}
                         </h4>
                         <p className="text-sm text-charcoal/85 leading-relaxed max-w-2xl">
                           {bi(
-                            "Access Video-Based Quizzes, Mini Mocks, and PYQ-Based Mocks systematically organized across all 38 DSSSB TGT Natural Science chapters—with +1 / -0.25 negative marking, bilingual toggle, and live rank leaderboards.",
-                            "सभी 38 DSSSB TGT प्राकृतिक विज्ञान अध्यायों में व्यवस्थित वीडियो-आधारित क्विज़, मिनी मॉक और PYQ-आधारित मॉक का अभ्यास करें—आधिकारिक +1 / -0.25 नेगेटिव मार्किंग और लाइव लीडरबोर्ड के साथ।"
+                            "Access Video-Based Quizzes, Mini Mocks, and PYQ-Based Mocks systematically organized across all 38 DSSSB TGT Natural Science chapters - with +1 / -0.25 negative marking, bilingual toggle, and live rank leaderboards.",
+                            "सभी 38 DSSSB TGT प्राकृतिक विज्ञान अध्यायों में व्यवस्थित वीडियो-आधारित क्विज़, मिनी मॉक और PYQ-आधारित मॉक का अभ्यास करें - आधिकारिक +1 / -0.25 नेगेटिव मार्किंग और लाइव लीडरबोर्ड के साथ।"
                           )}
                         </p>
                         <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-bold">
-                          <span className="px-3 py-1 rounded-xl bg-ivory border border-gold/40 text-navy">🎬 {bi("Video-Based Quizzes", "वीडियो-आधारित क्विज़")}</span>
-                          <span className="px-3 py-1 rounded-xl bg-ivory border border-gold/40 text-navy">⚡ {bi("Mini Mocks", "मिनी मॉक")}</span>
-                          <span className="px-3 py-1 rounded-xl bg-ivory border border-gold/40 text-navy">📘 {bi("PYQ-Based Mocks", "PYQ-आधारित मॉक")}</span>
+                          <span className="px-3 py-1 rounded-xl bg-ivory border border-gold/40 text-navy"> {bi("Video-Based Quizzes", "वीडियो-आधारित क्विज़")}</span>
+                          <span className="px-3 py-1 rounded-xl bg-ivory border border-gold/40 text-navy"> {bi("Mini Mocks", "मिनी मॉक")}</span>
+                          <span className="px-3 py-1 rounded-xl bg-ivory border border-gold/40 text-navy"> {bi("PYQ-Based Mocks", "PYQ-आधारित मॉक")}</span>
                         </div>
                       </div>
 
@@ -1402,7 +1554,7 @@
                     <div className="chapter-gradient px-5 py-4 flex flex-wrap items-center justify-between gap-2 text-ivory">
                       <div>
                         <div className="text-[11px] font-extrabold uppercase text-goldPale">All-Quizzes Cumulative Standings</div>
-                        <h3 className="font-serif text-lg md:text-xl font-black text-white">🏆 Overall Platform Leaderboard</h3>
+                        <h3 className="font-serif text-lg md:text-xl font-black text-white">Overall Platform Leaderboard</h3>
                       </div>
                       <span className="px-3 py-1 rounded-full bg-gold text-plumNavy text-xs font-black">
                         Top {Math.min(10, computedOverallLeaderboard.length)} Across All Quizzes
@@ -1426,7 +1578,7 @@
                           </thead>
                           <tbody className="divide-y divide-gold/20">
                             {computedOverallLeaderboard.slice(0, 10).map((row, idx) => {
-                              const medal = idx === 0 ? '🥇 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : `#${idx + 1}`;
+                              const medal = idx === 0 ? 'Rank #1' : idx === 1 ? 'Rank #2' : idx === 2 ? 'Rank #3' : `#${idx + 1}`;
                               return (
                                 <tr key={idx} className="hover:bg-ivory">
                                   <td className="py-2.5 px-3 font-black text-plum">{medal}</td>
@@ -1456,7 +1608,7 @@
                       <div className="font-serif font-bold text-navy text-base mt-0.5">ThatUnemployedTeacher</div>
                       <div className="text-xs text-tealBrand font-semibold mt-0.5">Watch Daily Classes &amp; PYQ Sessions →</div>
                     </div>
-                    <span className="text-2xl">▶️</span>
+                    <span className="text-xs font-black uppercase text-ytRed">Watch</span>
                   </a>
 
                   <a
@@ -1470,7 +1622,7 @@
                       <div className="font-serif font-bold text-navy text-base mt-0.5">t.me/dsssbtgtbyAarG</div>
                       <div className="text-xs text-tealBrand font-semibold mt-0.5">Daily Quiz Links &amp; Class PDFs →</div>
                     </div>
-                    <span className="text-2xl">✈️</span>
+                    <span className="text-2xl"></span>
                   </a>
 
                   <a
@@ -1484,7 +1636,7 @@
                       <div className="font-serif font-bold text-navy text-base mt-0.5">@thatunemployedteacher</div>
                       <div className="text-xs text-tealBrand font-semibold mt-0.5">Exam Updates &amp; Quick Tips →</div>
                     </div>
-                    <span className="text-2xl">📸</span>
+                    <span className="text-2xl"></span>
                   </a>
                 </section>
               </div>
@@ -1501,17 +1653,17 @@
                 {/* Breadcrumb + Back */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <nav className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-plumMid">
-                    <button type="button" onClick={() => setView('home')} className="hover:text-crimson hover:underline">
+                    <button type="button" onClick={() =>setView('home')} className="hover:text-crimson hover:underline">
                       {bi("Home", "होम")}
                     </button>
                     <span>/</span>
                     <span className="text-crimson font-extrabold">
-                      {bi("DSSSB TGT Natural Science – Part B Mock Test Series", "DSSSB TGT प्राकृतिक विज्ञान – भाग B मॉक टेस्ट सीरीज़")}
+                      {bi("DSSSB TGT Natural Science - Part B Mock Test Series", "DSSSB TGT प्राकृतिक विज्ञान - भाग B मॉक टेस्ट सीरीज़")}
                     </span>
                   </nav>
                   <button
                     type="button"
-                    onClick={() => setView('home')}
+                    onClick={() =>setView('home')}
                     className="px-3.5 py-2 rounded-xl bg-white border border-gold/50 hover:border-crimson text-navy text-xs font-bold shadow-sm transition-colors"
                   >
                     ← {bi("Back to Home", "होम पर वापस जाएँ")}
@@ -1525,7 +1677,7 @@
                       {bi("Step 1 of 3 • Select Mock Category", "चरण 1 / 3 • श्रेणी चुनें")}
                     </span>
                     <h2 className="font-serif text-2xl md:text-3xl font-black text-white mt-2">
-                      {bi("DSSSB TGT Natural Science – Part B Mock Test Series", "DSSSB TGT प्राकृतिक विज्ञान – भाग B मॉक टेस्ट सीरीज़")}
+                      {bi("DSSSB TGT Natural Science - Part B Mock Test Series", "DSSSB TGT प्राकृतिक विज्ञान - भाग B मॉक टेस्ट सीरीज़")}
                     </h2>
                     <p className="text-xs md:text-sm text-goldPale mt-1">
                       {bi("Choose a mock category below to browse all 38 syllabus chapters.", "सभी 38 पाठ्यक्रम अध्यायों को देखने के लिए नीचे एक श्रेणी चुनें।")}
@@ -1538,7 +1690,7 @@
                       return (
                         <div
                           key={cat.id}
-                          onClick={() => openSeriesChapters(cat.id)}
+                          onClick={() =>openSeriesChapters(cat.id)}
                           role="button"
                           tabIndex={0}
                           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openSeriesChapters(cat.id); }}
@@ -1550,7 +1702,7 @@
                                 {cat.icon}
                               </span>
                               <span className="px-2.5 py-1 rounded-full bg-plum/10 text-plum text-[11px] font-extrabold border border-plum/20">
-                                {mockCount > 0 ? `${mockCount} ${bi(mockCount === 1 ? "Mock" : "Mocks", "मॉक")}` : bi("38 Chapters", "38 अध्याय")}
+                                {mockCount >0 ? `${mockCount} ${bi(mockCount === 1 ? "Mock" : "Mocks", "मॉक")}` : bi("38 Chapters", "38 अध्याय")}
                               </span>
                             </div>
                             <h3 className="font-serif text-lg md:text-xl font-black text-navy group-hover:text-crimson transition-colors">
@@ -1574,14 +1726,14 @@
             )}
 
             {/* ============================================================== */}
-            {/* LEVEL 3: CENTRALIZED 38-CHAPTER SYLLABUS + LIVE SEARCH         */}
+            {/* LEVEL 3: CENTRALIZED 38-CHAPTER SYLLABUS + LIVE SEARCH */}
             {/* ============================================================== */}
             {view === 'series-chapters' && activeCategoryObj && (
               <div className="space-y-6 animate-fade">
                 {/* Breadcrumb + Back */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <nav className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-plumMid">
-                    <button type="button" onClick={() => setView('home')} className="hover:text-crimson hover:underline">
+                    <button type="button" onClick={() =>setView('home')} className="hover:text-crimson hover:underline">
                       {bi("Home", "होम")}
                     </button>
                     <span>/</span>
@@ -1617,7 +1769,7 @@
                       <input
                         type="text"
                         value={chapterSearch}
-                        onChange={(e) => setChapterSearch(e.target.value)}
+                        onChange={(e) =>setChapterSearch(e.target.value)}
                         placeholder={bi("Search chapter (e.g. Light, Sericulture)...", "अध्याय खोजें (जैसे Light, Sericulture)...")}
                         className="w-full px-4 py-2.5 rounded-xl bg-white text-navy placeholder-charcoal/50 text-sm font-semibold border-2 border-gold focus:outline-none"
                       />
@@ -1638,7 +1790,7 @@
                         return (
                           <div className="text-center py-10 space-y-2">
                             <p className="text-sm font-bold text-navy">{bi("No chapters match your search.", "आपकी खोज से कोई अध्याय नहीं मिला।")}</p>
-                            <button type="button" onClick={() => setChapterSearch("")} className="text-xs font-extrabold text-crimson hover:underline">
+                            <button type="button" onClick={() =>setChapterSearch("")} className="text-xs font-extrabold text-crimson hover:underline">
                               {bi("Clear search", "खोज साफ़ करें")}
                             </button>
                           </div>
@@ -1652,16 +1804,16 @@
                               <button
                                 key={ch.id}
                                 type="button"
-                                onClick={() => openChapterMocks(ch.id)}
+                                onClick={() =>openChapterMocks(ch.id)}
                                 className={`text-left p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 group ${
-                                  count > 0
+                                  count >0
                                     ? 'bg-white border-crimson/40 hover:border-crimson hover:shadow-md'
                                     : 'bg-ivory/70 border-gold/30 hover:border-plum/50 hover:bg-white'
                                 }`}
                               >
                                 <div className="flex items-start gap-3">
                                   <span className={`w-8 h-8 rounded-xl text-xs font-black flex items-center justify-center shrink-0 ${
-                                    count > 0 ? 'bg-crimson text-goldPale shadow-sm' : 'bg-plum/10 text-plum'
+                                    count >0 ? 'bg-crimson text-goldPale shadow-sm' : 'bg-plum/10 text-plum'
                                   }`}>
                                     {String(ch.id).padStart(2, '0')}
                                   </span>
@@ -1670,7 +1822,7 @@
                                       {bi(ch.titleEn, ch.titleHi)}
                                     </div>
                                     <div className="mt-1.5">
-                                      {count > 0 ? (
+                                      {count >0 ? (
                                         <span className="inline-block px-2 py-0.5 rounded-md bg-tealBrand/15 text-tealBrand text-[11px] font-extrabold">
                                           {count} {bi(count === 1 ? "Mock Available" : "Mocks Available", "मॉक उपलब्ध")}
                                         </span>
@@ -1695,14 +1847,14 @@
             )}
 
             {/* ============================================================== */}
-            {/* LEVEL 4: CHAPTER-SPECIFIC INDIVIDUAL MOCKS                     */}
+            {/* LEVEL 4: CHAPTER-SPECIFIC INDIVIDUAL MOCKS */}
             {/* ============================================================== */}
             {view === 'series-mocks' && activeCategoryObj && activeChapterObj && (
               <div className="space-y-6 animate-fade">
                 {/* Breadcrumb + Back */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <nav className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-plumMid">
-                    <button type="button" onClick={() => setView('home')} className="hover:text-crimson hover:underline">
+                    <button type="button" onClick={() =>setView('home')} className="hover:text-crimson hover:underline">
                       {bi("Home", "होम")}
                     </button>
                     <span>/</span>
@@ -1710,7 +1862,7 @@
                       {bi("Part B Mock Test Series", "भाग B मॉक टेस्ट सीरीज़")}
                     </button>
                     <span>/</span>
-                    <button type="button" onClick={() => openSeriesChapters(activeCategoryObj.id)} className="hover:text-crimson hover:underline">
+                    <button type="button" onClick={() =>openSeriesChapters(activeCategoryObj.id)} className="hover:text-crimson hover:underline">
                       {bi(activeCategoryObj.titleEn, activeCategoryObj.titleHi)}
                     </button>
                     <span>/</span>
@@ -1720,7 +1872,7 @@
                   </nav>
                   <button
                     type="button"
-                    onClick={() => openSeriesChapters(activeCategoryObj.id)}
+                    onClick={() =>openSeriesChapters(activeCategoryObj.id)}
                     className="px-3.5 py-2 rounded-xl bg-white border border-gold/50 hover:border-crimson text-navy text-xs font-bold shadow-sm transition-colors"
                   >
                     ← {bi("Back to 38 Chapters", "38 अध्यायों पर वापस")}
@@ -1754,7 +1906,7 @@
                       if (chapterMocks.length === 0) {
                         return (
                           <div className="text-center py-12 px-4 rounded-2xl bg-ivory border-2 border-dashed border-gold/50 space-y-3">
-                            <div className="text-4xl">📚</div>
+                            <div className="text-4xl"></div>
                             <h3 className="font-serif text-xl font-black text-navy">
                               {bi("Mocks coming soon for this chapter", "इस अध्याय के लिए मॉक टेस्ट जल्द आ रहे हैं")}
                             </h3>
@@ -1767,7 +1919,7 @@
                             <div className="pt-2">
                               <button
                                 type="button"
-                                onClick={() => openSeriesChapters(activeCategoryObj.id)}
+                                onClick={() =>openSeriesChapters(activeCategoryObj.id)}
                                 className="px-5 py-2.5 rounded-xl bg-plum hover:bg-crimson text-ivory font-extrabold text-xs shadow transition-colors"
                               >
                                 ← {bi("Explore Other Chapters", "अन्य अध्याय देखें")}
@@ -1806,17 +1958,17 @@
                                   </h4>
 
                                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-charcoal/80">
-                                    <span>📝 <strong>{totalQ}</strong> {bi("Questions", "प्रश्न")}</span>
-                                    <span>•</span>
-                                    <span className="text-tealBrand">✅ {bi("Correct", "सही")}: <strong>+{quiz.positiveMarks}</strong></span>
-                                    <span>•</span>
-                                    <span className="text-crimson">⚠️ {bi("Negative Marking", "नेगेटिव मार्किंग")}: <strong>-{quiz.negativeMarks}</strong></span>
-                                    <span>•</span>
-                                    <span>⏱️ {bi("No Question Timer", "कोई समय सीमा नहीं")}</span>
-                                    {lbCount > 0 && (
+                                    <span> <strong>{totalQ}</strong> {bi("Questions", "प्रश्न")}</span>
+                                    <span>|</span>
+                                    <span className="text-tealBrand"> {bi("Correct", "सही")}: <strong>+{quiz.positiveMarks}</strong></span>
+                                    <span>|</span>
+                                    <span className="text-crimson"> {bi("Negative Marking", "नेगेटिव मार्किंग")}: <strong>-{quiz.negativeMarks}</strong></span>
+                                    <span>|</span>
+                                    <span> {bi("No Question Timer", "कोई समय सीमा नहीं")}</span>
+                                    {lbCount >0 && (
                                       <>
-                                        <span>•</span>
-                                        <span className="text-plum font-bold">🏆 {lbCount} {bi("Aspirants Ranked", "परीक्षार्थी रैंक")}</span>
+                                        <span>|</span>
+                                        <span className="text-plum font-bold"> {lbCount} {bi("Aspirants Ranked", "परीक्षार्थी रैंक")}</span>
                                       </>
                                     )}
                                   </div>
@@ -1824,7 +1976,7 @@
 
                                 <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                                   <button
-                                    onClick={(e) => shareQuizLink(quiz, e)}
+                                    onClick={(e) =>shareQuizLink(quiz, e)}
                                     className="px-3.5 py-2.5 rounded-xl bg-ivory hover:bg-goldPale/40 text-navy border border-gold/50 text-xs font-bold flex items-center gap-1.5 transition-colors"
                                     title="Copy Direct Shareable Quiz Link for Telegram/WhatsApp"
                                   >
@@ -1844,7 +1996,7 @@
                                   </button>
 
                                   <button
-                                    onClick={() => openQuizEntry(quiz)}
+                                    onClick={() =>openQuizEntry(quiz)}
                                     className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-crimson to-crimsonLight hover:from-plum hover:to-crimson text-ivory font-extrabold text-sm flex items-center gap-2 shadow-md transition-all"
                                   >
                                     <Icons.Play />
@@ -1872,10 +2024,10 @@
                         DSSSB Exam Pattern
                       </span>
                       <button
-                        onClick={(e) => shareQuizLink(activeQuiz, e)}
+                        onClick={(e) =>shareQuizLink(activeQuiz, e)}
                         className="text-xs text-goldPale hover:text-white flex items-center gap-1 font-bold"
                       >
-                        <Icons.Share2 /> Copy Quiz Link
+                        <Icons.Share2 />Copy Quiz Link
                       </button>
                     </div>
                     <h2 className="font-serif text-xl md:text-2xl font-black text-white">
@@ -1897,6 +2049,7 @@
                         <input
                           type="text"
                           value={studentName}
+                          readOnly={Boolean(userProfile)}
                           onChange={(e) => {
                             setStudentName(e.target.value);
                             setNameError('');
@@ -1928,7 +2081,7 @@
                           <button
                             type="button"
                             key={opt.code}
-                            onClick={() => handleSelectLanguage(opt.code)}
+                            onClick={() =>handleSelectLanguage(opt.code)}
                             className={`p-3 rounded-xl border-2 text-center transition-all ${
                               language === opt.code
                                 ? 'border-crimson bg-crimson/10 text-crimson font-extrabold shadow-sm'
@@ -1945,7 +2098,7 @@
                     {/* 3. DSSSB Negative Marking Rules Box */}
                     <div className="p-4 rounded-2xl bg-ivory border border-gold/40 space-y-2">
                       <div className="text-xs font-extrabold uppercase text-plum flex items-center justify-between">
-                        <span>📋 Evaluation &amp; Negative Marking Scheme</span>
+                        <span>Evaluation &amp; Negative Marking Scheme</span>
                         <span>{activeQuiz.questions.length} Questions</span>
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-center pt-1">
@@ -1968,7 +2121,7 @@
                     <div className="flex items-center justify-between gap-3 pt-2">
                       <button
                         type="button"
-                        onClick={() => setView('home')}
+                        onClick={() =>setView('home')}
                         className="px-5 py-3.5 rounded-xl bg-ivoryDark hover:bg-gold/20 text-navy font-bold text-sm"
                       >
                         Cancel
@@ -2029,7 +2182,7 @@
                             </span>
                             {q.isPYQ ? (
                               <span className="px-3 py-1 rounded-lg bg-goldPale text-crimson font-extrabold text-xs border border-gold">
-                                ★ {q.examTag || "DSSSB PYQ"}
+                                {q.examTag || "DSSSB PYQ"}
                               </span>
                             ) : (
                               <span className="px-3 py-1 rounded-lg bg-plum/10 text-plum font-bold text-xs">
@@ -2041,17 +2194,17 @@
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
-                              onClick={() => handleToggleSaveQuestion(activeQuiz, q)}
+                              onClick={() =>handleToggleSaveQuestion(activeQuiz, q)}
                               className={`px-2.5 py-1 rounded-lg text-xs font-extrabold border transition-colors ${
                                 isQuestionSaved(activeQuiz.id, q)
                                   ? 'bg-gold text-plumNavy border-gold'
                                   : 'bg-ivory text-plum border-gold/40 hover:bg-goldPale/50'
                               }`}
                             >
-                              {isQuestionSaved(activeQuiz.id, q) ? "★ Saved" : "🔖 Save Q"}
+                              {isQuestionSaved(activeQuiz.id, q) ? "Saved" : "Save Q"}
                             </button>
                             <span className="text-xs font-bold text-plumMid">
-                              {selectedOpt !== undefined ? "✅ Answered" : "⚪ Unattempted (0 Marks)"}
+                              {selectedOpt !== undefined ? "Answered" : "Unattempted (0 Marks)"}
                             </span>
                           </div>
                         </div>
@@ -2065,7 +2218,7 @@
                                 src={q.imageUrl}
                                 alt={q.imageAlt || "Question illustration"}
                                 loading="lazy"
-                                onClick={() => setLightboxImage(q.imageUrl)}
+                                onClick={() =>setLightboxImage(q.imageUrl)}
                                 className="max-h-72 rounded-2xl border border-gold/40 shadow-sm cursor-zoom-in object-contain bg-ivory p-1"
                               />
                               <span className="text-[11px] text-plumMid font-semibold">Click image to enlarge</span>
@@ -2083,7 +2236,7 @@
                               <button
                                 key={`${currentQIndex}-${optIdx}`}
                                 type="button"
-                                onClick={() => handleChooseOption(optIdx)}
+                                onClick={() =>handleChooseOption(optIdx)}
                                 className={`w-full p-4 rounded-2xl border-2 text-left transition-all flex items-start gap-3.5 ${
                                   isSelected
                                     ? 'border-crimson bg-crimson/10 shadow-md'
@@ -2112,7 +2265,7 @@
                           <button
                             type="button"
                             disabled={currentQIndex === 0}
-                            onClick={() => { document.activeElement?.blur(); setCurrentQIndex(i => Math.max(0, i - 1)); }}
+                            onClick={() => { document.activeElement?.blur(); setCurrentQIndex(i =>Math.max(0, i - 1)); }}
                             className="px-4 py-2.5 rounded-xl bg-ivoryDark hover:bg-gold/30 disabled:opacity-40 text-navy font-bold text-sm"
                           >
                             ← Previous
@@ -2131,7 +2284,7 @@
                           {currentQIndex + 1 < activeQuiz.questions.length ? (
                             <button
                               type="button"
-                              onClick={() => { document.activeElement?.blur(); setCurrentQIndex(i => i + 1); }}
+                              onClick={() => { document.activeElement?.blur(); setCurrentQIndex(i =>i + 1); }}
                               className="px-6 py-2.5 rounded-xl bg-plum hover:bg-crimson text-ivory font-extrabold text-sm shadow transition-colors"
                             >
                               Save &amp; Next →
@@ -2139,10 +2292,10 @@
                           ) : (
                             <button
                               type="button"
-                              onClick={() => setShowSubmitConfirm(true)}
+                              onClick={() =>setShowSubmitConfirm(true)}
                               className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-crimson to-crimsonLight text-ivory font-extrabold text-sm shadow-md"
                             >
-                              Submit Quiz ✓
+                              Submit Quiz 
                             </button>
                           )}
                         </div>
@@ -2182,7 +2335,7 @@
                           <button
                             key={idx}
                             type="button"
-                            onClick={() => setCurrentQIndex(idx)}
+                            onClick={() =>setCurrentQIndex(idx)}
                             className={`h-10 rounded-xl font-extrabold text-xs flex flex-col items-center justify-center transition-all relative ${
                               isCurrent
                                 ? 'ring-2 ring-crimson ring-offset-2'
@@ -2205,7 +2358,7 @@
                     {/* Submit Quiz Trigger */}
                     <button
                       type="button"
-                      onClick={() => setShowSubmitConfirm(true)}
+                      onClick={() =>setShowSubmitConfirm(true)}
                       className="w-full py-3.5 rounded-xl bg-gradient-to-r from-crimson to-crimsonLight hover:from-plum hover:to-crimson text-ivory font-extrabold text-sm shadow-lg transition-all"
                     >
                       Submit &amp; Evaluate Quiz
@@ -2223,7 +2376,7 @@
                         <div className="flex gap-2">
                           <button
                             type="button"
-                            onClick={() => setShowSubmitConfirm(false)}
+                            onClick={() =>setShowSubmitConfirm(false)}
                             className="flex-1 py-2 rounded-lg bg-white border border-gold/50 text-xs font-bold"
                           >
                             Keep Reviewing
@@ -2277,7 +2430,7 @@
 
                   {/* Score-Tier Reaction Banner (90%+, 75%+, 50%+, <50%) */}
                   {(() => {
-                    const pct = lastResult.maxScore > 0 ? Math.round((lastResult.finalScore / lastResult.maxScore) * 100) : 0;
+                    const pct = lastResult.maxScore >0 ? Math.round((lastResult.finalScore / lastResult.maxScore) * 100) : 0;
                     const tier = getScoreTier(pct);
                     return (
                       <div className={`mx-6 mt-6 p-4 md:p-5 rounded-2xl border-2 flex flex-col sm:flex-row items-center gap-4 ${tier.cardClass}`}>
@@ -2288,7 +2441,7 @@
                             className="w-full h-full object-cover"
                             onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'flex'; }}
                           />
-                          <span style={{ display: 'none' }} className="text-3xl items-center justify-center w-full h-full">{tier.emoji}</span>
+                          <span style={{ display: 'none' }} className="text-sm font-black text-crimson items-center justify-center w-full h-full">{pct}%</span>
                         </div>
                         <div className="text-center sm:text-left space-y-1 flex-1">
                           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
@@ -2364,7 +2517,7 @@
                     {(lastResult.youtubeUrl || (activeQuiz && activeQuiz.youtubeUrl)) && (
                       <div className="p-4 rounded-2xl bg-red-50 border-2 border-ytRed/30 flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <span className="text-2xl">📺</span>
+                          <span className="text-2xl"></span>
                           <div>
                             <div className="text-[11px] font-extrabold uppercase text-ytRed">Revise This Topic</div>
                             <div className="text-sm font-black text-navy">Watch the Relevant Class Lecture for {lastResult.quizTitle}</div>
@@ -2386,9 +2539,9 @@
                       <div className="flex flex-wrap items-center gap-2.5">
                         <button
                           onClick={() => {
-                            const pct = lastResult.maxScore > 0 ? Math.round((lastResult.finalScore / lastResult.maxScore) * 100) : 0;
+                            const pct = lastResult.maxScore >0 ? Math.round((lastResult.finalScore / lastResult.maxScore) * 100) : 0;
                             const tier = getScoreTier(pct);
-                            const summary = `${tier.emoji} *DSSSB TGT by AarG – Quiz Scorecard*\n📘 *Quiz:* ${lastResult.quizTitle}\n👤 *Student:* ${lastResult.studentName}\n🎖️ *Rank:* #${currentStudentRank || 1} (out of ${Math.max(1, activeLeaderboard.length)})\n✅ *Correct:* ${lastResult.correctCount} | ❌ *Wrong:* ${lastResult.incorrectCount} | ⚪ *Skipped:* ${lastResult.unattemptedCount}\n➖ *Negative Deducted:* ${formatDeduction(lastResult.negativeDeducted)}\n🎯 *Final Score:* *${lastResult.finalScore} / ${lastResult.maxScore}* (${pct}%) | 🎯 *Accuracy:* ${lastResult.accuracy || 0}%`;
+                            const summary = `${tier.emoji} *DSSSB TGT by AarG - Quiz Scorecard*\n *Quiz:* ${lastResult.quizTitle}\n *Student:* ${lastResult.studentName}\n *Rank:* #${currentStudentRank || 1} (out of ${Math.max(1, activeLeaderboard.length)})\n *Correct:* ${lastResult.correctCount} | *Wrong:* ${lastResult.incorrectCount} | *Skipped:* ${lastResult.unattemptedCount}\n *Negative Deducted:* ${formatDeduction(lastResult.negativeDeducted)}\n *Final Score:* *${lastResult.finalScore} / ${lastResult.maxScore}* (${pct}%) | *Accuracy:* ${lastResult.accuracy || 0}%`;
                             copyToClipboardSafe(summary, "Scorecard copied! Ready to share on Telegram.");
                           }}
                           className="px-4 py-2.5 rounded-xl bg-crimson hover:bg-plum text-ivory font-bold text-xs flex items-center gap-2 shadow"
@@ -2398,7 +2551,7 @@
                         </button>
 
                         <button
-                          onClick={() => setView('leaderboard')}
+                          onClick={() =>setView('leaderboard')}
                           className="px-4 py-2.5 rounded-xl bg-plum/10 hover:bg-plum/20 text-plum font-bold text-xs flex items-center gap-2 border border-plum/30"
                         >
                           <Icons.Trophy />
@@ -2407,7 +2560,7 @@
                       </div>
 
                       <button
-                        onClick={() => openQuizEntry(activeQuiz)}
+                        onClick={() =>openQuizEntry(activeQuiz)}
                         className="px-4 py-2.5 rounded-xl bg-ivoryDark hover:bg-gold/30 text-navy font-bold text-xs flex items-center gap-1.5"
                       >
                         <Icons.RefreshCw />
@@ -2435,7 +2588,7 @@
                       onClick={fetchQuizzes}
                       className="text-xs font-bold text-tealBrand hover:underline flex items-center gap-1"
                     >
-                      <Icons.RefreshCw className={isLoading ? "animate-spin" : ""} /> Refresh Ranks
+                      <Icons.RefreshCw className={isLoading ? "animate-spin" : ""} />Refresh Ranks
                     </button>
                   </div>
 
@@ -2456,7 +2609,7 @@
                         {activeLeaderboard.map((row, rIdx) => {
                           const rank = rIdx + 1;
                           const isMe = row.studentName.trim().toLowerCase() === lastResult.studentName.trim().toLowerCase();
-                          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+                          const medal = rank === 1 ? '' : rank === 2 ? '' : rank === 3 ? '' : `#${rank}`;
 
                           return (
                             <tr
@@ -2487,7 +2640,7 @@
                   </div>
                 </section>
 
-                {/* Question-by-Question Answer Key Review (Strictly Correct Answer Only — No Explanations) */}
+                {/* Question-by-Question Answer Key Review (Strictly Correct Answer Only - No Explanations) */}
                 <section className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-crimson/20 pb-3">
                     <h3 className="font-serif text-xl font-black text-navy">
@@ -2517,24 +2670,24 @@
                               </span>
                               {item.isPYQ && (
                                 <span className="px-2 py-0.5 rounded bg-goldPale text-crimson font-bold text-[11px] border border-gold">
-                                  ★ {item.examTag}
+                                   {item.examTag}
                                 </span>
                               )}
                             </div>
 
                             {isCorrect && (
                               <span className="px-3 py-0.5 rounded-full bg-tealBrand/15 text-tealBrand font-extrabold text-xs">
-                                ✓ Correct (+{lastResult.positiveMarksPerQ})
+                                 Correct (+{lastResult.positiveMarksPerQ})
                               </span>
                             )}
                             {isWrong && (
                               <span className="px-3 py-0.5 rounded-full bg-crimson/15 text-crimson font-extrabold text-xs">
-                                ✗ Incorrect (-{lastResult.negativeMarksPerQ})
+                                 Incorrect (-{lastResult.negativeMarksPerQ})
                               </span>
                             )}
                             {item.status === 'UNATTEMPTED' && (
                               <span className="px-3 py-0.5 rounded-full bg-gold/20 text-navy font-bold text-xs">
-                                ⚪ Unattempted (0.00)
+                                 Unattempted (0.00)
                               </span>
                             )}
                           </div>
@@ -2559,7 +2712,7 @@
 
                             <div className="p-3 rounded-xl bg-tealBrand/10 border border-tealBrand/30 text-navy">
                               <div className="text-[11px] font-extrabold uppercase text-tealBrand">
-                                ✓ Official Correct Answer:
+                                 Official Correct Answer:
                               </div>
                               <div className="font-bold mt-0.5">
                                 Option {['A', 'B', 'C', 'D'][item.correctIndex]}: {renderOptionText(item, item.correctIndex)}
@@ -2586,7 +2739,7 @@
                         Official Rank List
                       </span>
                       <h2 className="font-serif text-2xl font-black text-white mt-1">
-                        {activeQuiz.title} — Leaderboard
+                        {activeQuiz.title} - Leaderboard
                       </h2>
                       <p className="text-xs text-goldPale font-semibold">
                         Rankings determined by Final Net Score after Negative Marking (-{activeQuiz.negativeMarks})
@@ -2595,13 +2748,13 @@
 
                     <div className="flex items-center gap-2.5">
                       <button
-                        onClick={() => openQuizEntry(activeQuiz)}
+                        onClick={() =>openQuizEntry(activeQuiz)}
                         className="px-4 py-2.5 rounded-xl bg-gold text-plumNavy font-extrabold text-xs shadow"
                       >
                         Attempt This Quiz
                       </button>
                       <button
-                        onClick={() => setView('home')}
+                        onClick={() =>setView('home')}
                         className="px-4 py-2.5 rounded-xl bg-white/15 text-ivory font-bold text-xs"
                       >
                         Back
@@ -2612,7 +2765,7 @@
                   <div className="p-6">
                     {activeLeaderboard.length === 0 ? (
                       <div className="text-center py-12 space-y-3">
-                        <div className="text-4xl">🏆</div>
+                        <div className="text-4xl"></div>
                         <h4 className="font-serif font-bold text-lg text-navy">No Attempts Recorded Yet</h4>
                         <p className="text-xs text-charcoal/70">
                           Be the first student to attempt this quiz and claim Rank #1 on the leaderboard!
@@ -2636,7 +2789,7 @@
                             {activeLeaderboard.map((row, idx) => {
                               const rank = idx + 1;
                               const isCurrent = studentName && row.studentName.trim().toLowerCase() === studentName.trim().toLowerCase();
-                              const medal = rank === 1 ? '🥇 #1' : rank === 2 ? '🥈 #2' : rank === 3 ? '🥉 #3' : `#${rank}`;
+                              const medal = rank === 1 ? 'Rank #1' : rank === 2 ? 'Rank #2' : rank === 3 ? 'Rank #3' : `#${rank}`;
 
                               return (
                                 <tr
@@ -2663,7 +2816,10 @@
                 </div>
               </div>
             )}
-          </main>
+          
+            </>
+            )}
+</main>
 
           {/* =====================================================================
               BOTTOM RUNNING FOOTER (Tricolor Top Rule + 3 Balanced Zones)
@@ -2676,26 +2832,26 @@
                   <h3 className="font-serif text-xl font-black text-navy">
                     {authMode === 'register' ? 'Create Permanent Profile' : 'Student Login'}
                   </h3>
-                  <button type="button" onClick={() => setShowAuthModal(false)} className="text-charcoal/60 hover:text-crimson font-black text-lg">✕</button>
+                  <button type="button" onClick={() =>setShowAuthModal(false)} className="text-charcoal/60 hover:text-crimson font-black text-lg"></button>
                 </div>
                 <div className="grid grid-cols-2 gap-2 bg-ivory p-1 rounded-xl border border-gold/30 text-xs font-extrabold">
-                  <button type="button" onClick={() => setAuthMode('login')} className={`py-2 rounded-lg ${authMode === 'login' ? 'bg-plum text-white' : 'text-navy'}`}>Sign In</button>
-                  <button type="button" onClick={() => setAuthMode('register')} className={`py-2 rounded-lg ${authMode === 'register' ? 'bg-plum text-white' : 'text-navy'}`}>New Account</button>
+                  <button type="button" onClick={() =>setAuthMode('login')} className={`py-2 rounded-lg ${authMode === 'login' ? 'bg-plum text-white' : 'text-navy'}`}>Sign In</button>
+                  <button type="button" onClick={() =>setAuthMode('register')} className={`py-2 rounded-lg ${authMode === 'register' ? 'bg-plum text-white' : 'text-navy'}`}>New Account</button>
                 </div>
                 <form onSubmit={handleAuthSubmit} className="space-y-3">
                   {authMode === 'register' && (
                     <div>
                       <label className="block text-xs font-bold text-plum mb-1">Full Name (shown on Leaderboard)</label>
-                      <input type="text" required value={authFullName} onChange={e => setAuthFullName(e.target.value)} placeholder="e.g. Aarav Sharma" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
+                      <input type="text" required value={authFullName} onChange={e =>setAuthFullName(e.target.value)} placeholder="e.g. Aarav Sharma" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
                     </div>
                   )}
                   <div>
                     <label className="block text-xs font-bold text-plum mb-1">Username or Email</label>
-                    <input type="text" required value={authUsername} onChange={e => setAuthUsername(e.target.value)} placeholder="e.g. aarav_tgt" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
+                    <input type="text" required value={authUsername} onChange={e =>setAuthUsername(e.target.value)} placeholder="e.g. aarav_tgt" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-plum mb-1">Password</label>
-                    <input type="password" required minLength={4} value={authPassword} onChange={e => setAuthPassword(e.target.value)} placeholder="At least 4 characters" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
+                    <input type="password" required minLength={4} value={authPassword} onChange={e =>setAuthPassword(e.target.value)} placeholder="At least 4 characters" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
                   </div>
                   <button type="submit" disabled={authBusy} className="w-full py-3 rounded-xl bg-crimson hover:bg-plum text-ivory font-extrabold text-sm shadow transition-colors disabled:opacity-50">
                     {authBusy ? 'Please wait...' : (authMode === 'register' ? 'Create Account & Sign In' : 'Sign In to Profile')}
@@ -2716,22 +2872,22 @@
                   </div>
                   <div className="flex items-center gap-2">
                     <button type="button" onClick={handleLogout} className="px-3 py-1.5 rounded-lg bg-crimson text-white text-xs font-bold">Logout</button>
-                    <button type="button" onClick={() => setShowProfileModal(false)} className="px-2 py-1 text-goldPale hover:text-white font-black text-lg">✕</button>
+                    <button type="button" onClick={() =>setShowProfileModal(false)} className="px-2 py-1 text-goldPale hover:text-white font-black text-lg"></button>
                   </div>
                 </div>
 
                 <div className="flex gap-2 px-6 pt-4 border-b border-gold/25 pb-3 text-xs font-extrabold">
-                  <button type="button" onClick={() => setProfileTab('overview')} className={`px-3.5 py-2 rounded-xl ${profileTab === 'overview' ? 'bg-plum text-white' : 'bg-ivory text-navy'}`}>📊 Overview</button>
-                  <button type="button" onClick={() => setProfileTab('history')} className={`px-3.5 py-2 rounded-xl ${profileTab === 'history' ? 'bg-plum text-white' : 'bg-ivory text-navy'}`}>🕒 Attempt History ({attemptHistory.length})</button>
-                  <button type="button" onClick={() => setProfileTab('saved')} className={`px-3.5 py-2 rounded-xl ${profileTab === 'saved' ? 'bg-plum text-white' : 'bg-ivory text-navy'}`}>🔖 Saved Questions ({savedQuestions.length})</button>
+                  <button type="button" onClick={() =>setProfileTab('overview')} className={`px-3.5 py-2 rounded-xl ${profileTab === 'overview' ? 'bg-plum text-white' : 'bg-ivory text-navy'}`}>Overview</button>
+                  <button type="button" onClick={() =>setProfileTab('history')} className={`px-3.5 py-2 rounded-xl ${profileTab === 'history' ? 'bg-plum text-white' : 'bg-ivory text-navy'}`}>Attempt History ({attemptHistory.length})</button>
+                  <button type="button" onClick={() =>setProfileTab('saved')} className={`px-3.5 py-2 rounded-xl ${profileTab === 'saved' ? 'bg-plum text-white' : 'bg-ivory text-navy'}`}>Saved Questions ({savedQuestions.length})</button>
                 </div>
 
                 <div className="p-6 overflow-y-auto flex-1 space-y-4">
                   {profileTab === 'overview' && (() => {
-                    const totalCorrect = attemptHistory.reduce((s, a) => s + Number(a.correctCount || 0), 0);
-                    const totalAtt = attemptHistory.reduce((s, a) => s + Number(a.correctCount || 0) + Number(a.incorrectCount || 0), 0);
-                    const avgAcc = totalAtt > 0 ? Math.round((totalCorrect / totalAtt) * 100) : 0;
-                    const totalScore = attemptHistory.reduce((s, a) => s + Number(a.finalScore || 0), 0).toFixed(2);
+                    const totalCorrect = attemptHistory.reduce((s, a) =>s + Number(a.correctCount || 0), 0);
+                    const totalAtt = attemptHistory.reduce((s, a) =>s + Number(a.correctCount || 0) + Number(a.incorrectCount || 0), 0);
+                    const avgAcc = totalAtt >0 ? Math.round((totalCorrect / totalAtt) * 100) : 0;
+                    const totalScore = attemptHistory.reduce((s, a) =>s + Number(a.finalScore || 0), 0).toFixed(2);
                     return (
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div className="p-4 rounded-2xl bg-ivory border border-gold/40">
@@ -2763,13 +2919,13 @@
                           <div key={i} className="p-4 rounded-2xl bg-ivory border border-gold/30 flex flex-wrap items-center justify-between gap-3">
                             <div>
                               <div className="font-bold text-navy text-sm">{h.quizTitle}</div>
-                              <div className="text-xs text-charcoal/70">{h.timestamp} • ✅ {h.correctCount} | ❌ {h.incorrectCount} | ⚪ {h.unattemptedCount}</div>
+                              <div className="text-xs text-charcoal/70">{h.timestamp} • {h.correctCount} | {h.incorrectCount} | {h.unattemptedCount}</div>
                             </div>
                             <div className="flex items-center gap-3">
                               <span className="px-2.5 py-1 rounded-lg bg-tealBrand/10 text-tealBrand font-extrabold text-xs">Acc: {h.accuracy || 0}%</span>
                               <span className="font-black text-crimson text-sm">{h.finalScore} / {h.maxScore}</span>
                               {h.youtubeUrl && (
-                                <a href={h.youtubeUrl} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-ytRed text-white text-xs font-bold">📺 Lecture</a>
+                                <a href={h.youtubeUrl} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-ytRed text-white text-xs font-bold">Lecture</a>
                               )}
                             </div>
                           </div>
@@ -2780,7 +2936,7 @@
 
                   {profileTab === 'saved' && (
                     savedQuestions.length === 0 ? (
-                      <p className="text-sm text-charcoal/70 text-center py-6">No saved questions yet. Click "🔖 Save Q" on any question to bookmark it here.</p>
+                      <p className="text-sm text-charcoal/70 text-center py-6">No saved questions yet. Click "Save Q" on any question to bookmark it here.</p>
                     ) : (
                       <div className="space-y-3">
                         {savedQuestions.map((item, i) => (
@@ -2789,7 +2945,7 @@
                               <span className="text-[11px] font-extrabold uppercase text-plum">{item.quizTitle}</span>
                               <button
                                 type="button"
-                                onClick={() => handleToggleSaveQuestion({ id: item.quizId, title: item.quizTitle }, item.question)}
+                                onClick={() =>handleToggleSaveQuestion({ id: item.quizId, title: item.quizTitle }, item.question)}
                                 className="text-xs font-bold text-crimson hover:underline"
                               >
                                 Remove
@@ -2828,7 +2984,7 @@
               toast.type === 'warn' ? 'bg-amber-100 text-navy border-gold' :
               'bg-plumNavy text-goldPale border-gold'
             }`}>
-              <span>{toast.type === 'error' ? '⚠️' : toast.type === 'warn' ? 'ℹ️' : '✅'}</span>
+              <span>{toast.type === 'error' ? 'ERROR' : toast.type === 'warn' ? 'NOTICE' : 'DONE'}</span>
               <span>{toast.message}</span>
             </div>
           )}
@@ -2836,7 +2992,7 @@
           {/* Question Image Lightbox */}
           {lightboxImage && (
             <div
-              onClick={() => setLightboxImage(null)}
+              onClick={() =>setLightboxImage(null)}
               className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 cursor-zoom-out"
             >
               <img src={lightboxImage} alt="Enlarged diagram" className="max-w-full max-h-[90vh] rounded-2xl shadow-2xl bg-white p-2" />
@@ -2862,7 +3018,7 @@
                   <a href={BRAND_ASSETS.telegramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-crimson">
                     Telegram: t.me/dsssbtgtbyAarG
                   </a>
-                  <span>•</span>
+                  <span>|</span>
                   <a href={BRAND_ASSETS.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-crimson">
                     Insta: @thatunemployedteacher
                   </a>
