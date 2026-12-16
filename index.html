@@ -6,6 +6,8 @@
   <title>DSSSB TGT by AarG | PYQs &amp; Mock Tests - Everyday Practice Quiz</title>
   <meta name="description" content="Free bilingual (Hindi &amp; English) DSSSB TGT Previous Year Questions (PYQs), topic-wise mock tests with official negative marking, instant scorecards, and live rank leaderboards.">
   <meta name="robots" content="index, follow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://accounts.google.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:; img-src 'self' https: data: blob:; media-src 'self' https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
   <link rel="canonical" href="https://mohitgaurrgnul.github.io/QuizzerPlatform/">
   <link rel="icon" type="image/png" href="./logo.png">
 
@@ -157,37 +159,37 @@
     const SCORE_TIERS = [
       {
         minPct: 90,
-        badge: "Selection Zone • Topper Tier",
+        badge: "90%+ Score Band",
         emoji: "",
-        quoteEn: "Outstanding mastery! Keep this precision and the DSSSB seat is yours.",
-        quoteHi: "अद्भुत प्रदर्शन! यही सटीकता बनाए रखें, चयन निश्चित है।",
+        quoteEn: "Strong accuracy across the set. Maintain this pace in timed mocks.",
+        quoteHi: "बेहतरीन सटीकता। समयबद्ध मॉक टेस्ट में भी यही गति बनाए रखें।",
         imageUrl: "./tier-90.png",
         cardClass: "bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-100 border-gold"
       },
       {
         minPct: 75,
-        badge: "Strong Contender • 75%+ Club",
+        badge: "75%+ Score Band",
         emoji: "",
-        quoteEn: "Great accuracy! Polish the few missed PYQs to cross the 90% mark.",
-        quoteHi: "बहुत बढ़िया! छूटे हुए प्रश्नों का रिवीजन करें और 90%+ पार करें।",
+        quoteEn: "Good accuracy. Revise the missed questions below to push past 90%.",
+        quoteHi: "अच्छी सटीकता। 90% से ऊपर जाने के लिए छूटे हुए प्रश्नों का रिवीजन करें।",
         imageUrl: "./tier-75.png",
         cardClass: "bg-gradient-to-r from-emerald-50 to-teal-50 border-tealBrand/40"
       },
       {
         minPct: 50,
-        badge: "Solid Foundation • Keep Building",
+        badge: "50%+ Score Band",
         emoji: "",
-        quoteEn: "Good effort! Review the Answer Key below and re-attempt to sharpen speed.",
-        quoteHi: "अच्छा प्रयास! नीचे दिए गए सही उत्तर देखें और दोबारा अभ्यास करें।",
+        quoteEn: "Steady progress. Check the Answer Key below and try this quiz again after revision.",
+        quoteHi: "अच्छा प्रयास। नीचे दिए गए सही उत्तर देखें और रिवीजन के बाद दोबारा हल करें।",
         imageUrl: "./tier-50.png",
         cardClass: "bg-gradient-to-r from-indigo-50 to-purple-50 border-plum/30"
       },
       {
         minPct: -999,
-        badge: "Comeback Mode • Revise & Conquer",
+        badge: "Needs Revision",
         emoji: "",
-        quoteEn: "Every topper started here. Watch the class video once more and crush the next attempt!",
-        quoteHi: "हर टॉपर यहीं से शुरू करता है। क्लास वीडियो फिर देखें और अगला प्रयास जीतें!",
+        quoteEn: "Revisit the class lecture, review each answer below, and re-attempt the quiz.",
+        quoteHi: "क्लास लेक्चर दोबारा देखें, नीचे सभी सही उत्तर पढ़ें और फिर से अभ्यास करें।",
         imageUrl: "./tier-low.png",
         cardClass: "bg-gradient-to-r from-rose-50 to-orange-50 border-crimson/30"
       }
@@ -208,6 +210,17 @@
     // Format negative deductions without awkward "-0" (B3)
     const formatDeduction = (val) => (Number(val) >0 ? `-${val}` : "0");
 
+    // Format seconds as MM:SS or HH:MM:SS for the Admin-controlled quiz timer
+    const formatTimer = (totalSec) => {
+      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      const mm = String(mins).padStart(2, "0");
+      const ss = String(secs).padStart(2, "0");
+      return hrs > 0 ? `${String(hrs).padStart(2, "0")}:${mm}:${ss}` : `${mm}:${ss}`;
+    };
+
     // ============================================================================
     // 2. BUILT-IN SAMPLE BILINGUAL QUIZ (Failsafe / Instant Preview)
     // Automatically displays if Google Sheet hasn't loaded yet or for demo testing
@@ -220,7 +233,7 @@
         id: "video-quizzes",
         titleEn: "Video-Based Quizzes",
         titleHi: "वीडियो-आधारित क्विज़",
-        descEn: "Practice MCQs directly aligned with each YouTube class lecture for immediate concept lock-in.",
+        descEn: "Practice MCQs mapped directly to each YouTube class lecture for quick topic revision.",
         descHi: "प्रत्येक यूट्यूब क्लास लेक्चर पर आधारित परीक्षा-स्तरीय बहुविकल्पीय प्रश्न।",
         icon: "",
         accent: "border-t-ytRed"
@@ -320,6 +333,7 @@
         releaseDate: "Daily PYQ Practice",
         positiveMarks: 1.0,
         negativeMarks: 0.25,
+        timeLimitMinutes: 10,
         questions: [
           {
             id: 1,
@@ -456,6 +470,7 @@
         topic: rawQuiz.topic || "Topic-wise PYQ Practice",
         positiveMarks: pos,
         negativeMarks: neg,
+        timeLimitMinutes: Number(rawQuiz.timeLimitMinutes) > 0 ? Number(rawQuiz.timeLimitMinutes) : 0,
         questions: qs,
         categoryId: inferCategoryId(rawQuiz),
         chapterId: inferChapterId(rawQuiz),
@@ -516,12 +531,21 @@
       const [language, setLanguage] = useState(() =>localStorage.getItem('dsssb_lang') || 'BOTH');
       const [nameError, setNameError] = useState('');
 
-      // Active Quiz Session
+      // Active Quiz Session & Admin-Controlled Server Timer
       const [activeQuiz, setActiveQuiz] = useState(null);
       const [currentQIndex, setCurrentQIndex] = useState(0);
-      // userAnswers: object mapping questionIndex ->selectedOptionIndex (0..3) or undefined if unattempted
+      // userAnswers: object mapping questionIndex -> selectedOptionIndex (0..3) or undefined if unattempted
       const [userAnswers, setUserAnswers] = useState({});
+      const userAnswersRef = useRef({});
       const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
+      const [quizSession, setQuizSession] = useState(null);
+      const [remainingSec, setRemainingSec] = useState(null);
+      const [isStartingQuiz, setIsStartingQuiz] = useState(false);
+      const autoSubmittedRef = useRef(false);
+
+      useEffect(() => {
+        userAnswersRef.current = userAnswers;
+      }, [userAnswers]);
 
       // Result & Leaderboard State
       const [lastResult, setLastResult] = useState(null);
@@ -530,16 +554,19 @@
       const [uniquePlayers, setUniquePlayers] = useState(0);
       const [toast, setToast] = useState(null);
       const [lightboxImage, setLightboxImage] = useState(null);
-      // --- v2: Student Profile, Auth, Overall Leaderboard, Attempt History & Saved Questions ---
+      // --- Google-Only Student Profile, Overall Leaderboard, Attempt History & Saved Questions ---
       const [authToken, setAuthToken] = useState(() =>localStorage.getItem('dsssb_auth_token') || "");
       const [userProfile, setUserProfile] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('dsssb_user_profile') || "null"); } catch { return null; }
+        try {
+          const parsed = JSON.parse(localStorage.getItem('dsssb_user_profile') || "null");
+          if (parsed && parsed.authProvider !== "google") {
+            localStorage.removeItem('dsssb_auth_token');
+            localStorage.removeItem('dsssb_user_profile');
+            return null;
+          }
+          return parsed;
+        } catch { return null; }
       });
-      const [showAuthModal, setShowAuthModal] = useState(false);
-      const [authMode, setAuthMode] = useState('login');
-      const [authUsername, setAuthUsername] = useState("");
-      const [authFullName, setAuthFullName] = useState("");
-      const [authPassword, setAuthPassword] = useState("");
       const [authBusy, setAuthBusy] = useState(false);
       // --- v4: Google Account Login & Mandatory Profile Auto-Name Sync ---
       const googleBtnRef = useRef(null);
@@ -578,7 +605,6 @@
               setSavedQuestions(data.savedQuestions);
               localStorage.setItem('dsssb_saved_questions', JSON.stringify(data.savedQuestions));
             }
-            setShowAuthModal(false);
             showToast(`Signed in as ${data.user.fullName}.`, "success");
           } else {
             showToast((data && data.message) || "Google sign-in failed.", "error");
@@ -617,7 +643,7 @@
           }
         }, 250);
         return () =>clearInterval(timer);
-      }, [userProfile, showAuthModal, authMode]);
+      }, [userProfile]);
 
       const [showProfileModal, setShowProfileModal] = useState(false);
       const [profileTab, setProfileTab] = useState('overview');
@@ -645,7 +671,7 @@
             body: JSON.stringify({ action: "getProfile", token: tk })
           });
           const data = await res.json();
-          if (data && data.status === 'ok' && data.user) {
+          if (data && data.status === 'ok' && data.user && data.user.authProvider === 'google') {
             setUserProfile(data.user);
             setStudentName(data.user.fullName);
             localStorage.setItem('dsssb_user_profile', JSON.stringify(data.user));
@@ -657,6 +683,12 @@
               setSavedQuestions(data.savedQuestions);
               localStorage.setItem('dsssb_saved_questions', JSON.stringify(data.savedQuestions));
             }
+          } else if (data && data.status === 'error') {
+            setAuthToken("");
+            setUserProfile(null);
+            localStorage.removeItem('dsssb_auth_token');
+            localStorage.removeItem('dsssb_user_profile');
+            showToast(data.message || "Please sign in with Google again.", "warn");
           }
         } catch (e) {}
       };
@@ -665,57 +697,19 @@
         if (authToken) syncProfileFromServer(authToken);
       }, []);
 
-      const handleAuthSubmit = async (e) => {
-        e.preventDefault();
-        if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) {
-          showToast("Backend URL not configured.", "error");
-          return;
-        }
-        setAuthBusy(true);
-        try {
-          const res = await fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: authMode === 'register' ? 'register' : 'login',
-              username: authUsername.trim(),
-              fullName: authFullName.trim(),
-              password: authPassword
-            })
-          });
-          const data = await res.json();
-          if (data && data.status === 'ok') {
-            setAuthToken(data.token);
-            setUserProfile(data.user);
-            setStudentName(data.user.fullName);
-            localStorage.setItem('dsssb_auth_token', data.token);
-            localStorage.setItem('dsssb_user_profile', JSON.stringify(data.user));
-            if (Array.isArray(data.attemptHistory)) {
-              setAttemptHistory(data.attemptHistory);
-              localStorage.setItem('dsssb_attempt_history', JSON.stringify(data.attemptHistory));
-            }
-            if (Array.isArray(data.savedQuestions)) {
-              setSavedQuestions(data.savedQuestions);
-              localStorage.setItem('dsssb_saved_questions', JSON.stringify(data.savedQuestions));
-            }
-            setShowAuthModal(false);
-            setAuthPassword("");
-            showToast(`Welcome, ${data.user.fullName}! Permanent profile active.`, "success");
-          } else {
-            showToast((data && data.message) || "Authentication failed.", "error");
-          }
-        } catch (err) {
-          showToast("Could not reach login server.", "error");
-        }
-        setAuthBusy(false);
-      };
-
       const handleLogout = () => {
         setAuthToken("");
         setUserProfile(null);
+        setQuizSession(null);
+        setRemainingSec(null);
+        setAttemptHistory([]);
+        setSavedQuestions([]);
         localStorage.removeItem('dsssb_auth_token');
         localStorage.removeItem('dsssb_user_profile');
+        localStorage.removeItem('dsssb_attempt_history');
+        localStorage.removeItem('dsssb_saved_questions');
         setShowProfileModal(false);
+        setView('home');
         showToast("Signed out of your profile.", "info");
       };
 
@@ -932,21 +926,108 @@
         copyToClipboardSafe(message, `Shareable quiz link copied! (${shareUrl})`);
       };
 
-      // Start Quiz after name validation
-      const handleBeginQuiz = (e) => {
+      // Start Quiz via server-enforced Admin timer session (action: "startQuiz")
+      const handleBeginQuiz = async (e) => {
         e.preventDefault();
-        const trimmed = studentName.trim();
-        if (!trimmed || trimmed.length < 2) {
-          setNameError('कृपया अपना पूरा नाम दर्ज करें / Please enter your full name.');
+        if (!userProfile || !authToken) {
+          showToast("Please sign in with Google to start a quiz.", "error");
           return;
         }
-        localStorage.setItem('dsssb_student_name', trimmed);
+        const trimmed = (userProfile.fullName || studentName).trim();
+        if (!trimmed || trimmed.length < 2) {
+          setNameError('Please sign in with Google to continue.');
+          return;
+        }
         setStudentName(trimmed);
+        setIsStartingQuiz(true);
+
+        const adminLimitSec = Math.round((Number(activeQuiz.timeLimitMinutes) || 0) * 60);
+        let sessionData = null;
+
+        if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) {
+          try {
+            const res = await fetch(GOOGLE_SCRIPT_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "startQuiz",
+                token: authToken,
+                quizId: activeQuiz.id
+              })
+            });
+            const data = await res.json();
+            if (data && data.status === 'ok' && data.session) {
+              const s = data.session;
+              const clockOffset = Date.now() - (Number(s.serverNow) || Date.now());
+              const localExpiresAtMs = s.timeLimitSec > 0 ? Number(s.expiresAtMs) + clockOffset : 0;
+              sessionData = {
+                sessionId: s.sessionId,
+                quizId: s.quizId,
+                timeLimitSec: Number(s.timeLimitSec) || 0,
+                localExpiresAtMs
+              };
+              if (s.resumed && s.timeLimitSec > 0) {
+                showToast("Resumed your active quiz timer session.", "info");
+              }
+            } else if (data && data.status === 'error') {
+              const isServerGraded = activeQuiz.questions.some(q => q.correctIndex === null);
+              if (isServerGraded) {
+                showToast(data.message || "Could not start quiz session.", "error");
+                setIsStartingQuiz(false);
+                return;
+              }
+            }
+          } catch (err) {
+            const isServerGraded = activeQuiz.questions.some(q => q.correctIndex === null);
+            if (isServerGraded) {
+              showToast("Could not connect to quiz server. Please check your connection and retry.", "error");
+              setIsStartingQuiz(false);
+              return;
+            }
+          }
+        }
+
+        // Offline/sample quiz fallback timer when backend is unreachable
+        if (!sessionData && adminLimitSec > 0) {
+          sessionData = {
+            sessionId: "local_" + Date.now(),
+            quizId: activeQuiz.id,
+            timeLimitSec: adminLimitSec,
+            localExpiresAtMs: Date.now() + adminLimitSec * 1000
+          };
+        }
+
+        autoSubmittedRef.current = false;
+        setQuizSession(sessionData);
+        if (sessionData && sessionData.timeLimitSec > 0) {
+          setRemainingSec(Math.max(0, Math.ceil((sessionData.localExpiresAtMs - Date.now()) / 1000)));
+        } else {
+          setRemainingSec(null);
+        }
         setCurrentQIndex(0);
         setUserAnswers({});
+        userAnswersRef.current = {};
         setShowSubmitConfirm(false);
+        setIsStartingQuiz(false);
         setView('quiz');
       };
+
+      // Admin-Controlled Countdown Timer: runs continuously and auto-submits when time expires
+      useEffect(() => {
+        if (view !== 'quiz' || !quizSession || !quizSession.timeLimitSec || !quizSession.localExpiresAtMs) return;
+        const tick = () => {
+          const rem = Math.max(0, Math.ceil((quizSession.localExpiresAtMs - Date.now()) / 1000));
+          setRemainingSec(rem);
+          if (rem <= 0 && !autoSubmittedRef.current) {
+            autoSubmittedRef.current = true;
+            showToast("Time is up. Submitting your quiz automatically.", "warn");
+            handleFinalSubmit(true);
+          }
+        };
+        tick();
+        const intervalId = setInterval(tick, 500);
+        return () => clearInterval(intervalId);
+      }, [view, quizSession]);
 
       // Select or toggle an option (no auto-advance so student can review or clear)
       const handleChooseOption = (optionIdx) => {
@@ -965,11 +1046,12 @@
         });
       };
 
-      // Evaluate Quiz (Server-Side Grading when backed by Sheet, graceful offline fallback)
-      const handleFinalSubmit = async () => {
-        if (!activeQuiz) return;
+      // Evaluate Quiz (Server-Side Grading + Admin Timer Enforcement)
+      const handleFinalSubmit = async (isAutoSubmit = false) => {
+        if (!activeQuiz || isSubmittingScore) return;
         setIsSubmittingScore(true);
         const qs = activeQuiz.questions;
+        const latestAnswers = userAnswersRef.current || userAnswers;
         const clientId = getClientId();
         const isServerGraded = qs.some(q =>q.correctIndex === null);
         const posMark = Number(activeQuiz.positiveMarks) || 1.0;
@@ -977,7 +1059,7 @@
 
         let resultObj = null;
 
-        // 1. Prefer server-side grading via Google Apps Script (S1 & S2)
+        // 1. Prefer server-side grading via Google Apps Script
         if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) {
           try {
             const res = await fetch(GOOGLE_SCRIPT_URL, {
@@ -990,10 +1072,21 @@
                 studentName: (userProfile && userProfile.fullName) || studentName.trim(),
                 clientId,
                 token: authToken,
-                answers: qs.map((q, idx) => (userAnswers[idx] !== undefined ? userAnswers[idx] : null))
+                sessionId: quizSession ? quizSession.sessionId : "",
+                answers: qs.map((q, idx) => (latestAnswers[idx] !== undefined ? latestAnswers[idx] : null))
               })
             });
             const data = await res.json();
+            if (data && data.status === 'error') {
+              showToast(data.message || "Submission rejected by server.", "error");
+              setIsSubmittingScore(false);
+              if (data.code === 'TIMER_EXPIRED' || data.code === 'SESSION_CLOSED' || data.code === 'INVALID_SESSION') {
+                setQuizSession(null);
+                setRemainingSec(null);
+                setView('home');
+              }
+              return;
+            }
             if (data && data.status === 'ok' && data.result) {
               const verifiedBreakdown = qs.map((q, idx) => {
                 const srv = (data.result.breakdown || [])[idx] || {};
@@ -1003,7 +1096,7 @@
                   explanationEn: srv.explanationEn || q.explanationEn || "",
                   explanationHi: srv.explanationHi || q.explanationHi || "",
                   explanationImageUrl: srv.explanationImageUrl || q.explanationImageUrl || "",
-                  userSelected: userAnswers[idx],
+                  userSelected: latestAnswers[idx],
                   status: srv.status || 'UNATTEMPTED'
                 };
               });
@@ -1047,7 +1140,7 @@
           let unattemptedCount = 0;
 
           const breakdown = qs.map((q, idx) => {
-            const selected = userAnswers[idx];
+            const selected = latestAnswers[idx];
             let status = 'UNATTEMPTED';
             if (selected === undefined || selected === null) {
               unattemptedCount++;
@@ -1107,6 +1200,8 @@
           localStorage.setItem('dsssb_attempt_history', JSON.stringify(next));
           return next;
         });
+        setQuizSession(null);
+        setRemainingSec(null);
         setShowSubmitConfirm(false);
         setIsSubmittingScore(false);
         setView('result');
@@ -1291,56 +1386,29 @@
                 </div>
 
                 <div className="p-6 space-y-5">
-                  {/* Google Account Login */}
-                  <div className="space-y-2">
-                    <div className="text-xs font-extrabold uppercase tracking-wider text-plum text-center">
-                      {bi("Recommended: One-Click Google Account Login", "अनुशंसित: गूगल खाते से साइन इन")}
+                  <div className="space-y-3 text-center">
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-plum">
+                      {bi("Verified Google Account Required", "सत्यापित गूगल खाता आवश्यक")}
                     </div>
-                    <div className="flex justify-center">
+                    <p className="text-xs text-charcoal/80 leading-relaxed">
+                      {bi(
+                        "Sign in with your Google account to create or access your profile. Alternative or guest account creation is disabled to keep rankings fair and verified.",
+                        "अपनी प्रोफ़ाइल बनाने या साइन इन करने के लिए अपने गूगल खाते का उपयोग करें। निष्पक्ष रैंकिंग के लिए अन्य सभी पंजीकरण विकल्प बंद हैं।"
+                      )}
+                    </p>
+                    <div className="flex justify-center pt-1">
                       {GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.includes("PASTE_YOUR") ? (
                         <div ref={googleBtnRef} className="min-h-[44px] flex items-center justify-center"></div>
                       ) : (
-                        <div className="w-full p-3 rounded-xl bg-ivory border border-gold/50 text-center text-xs font-semibold text-plumMid">
-                          Google Sign-In is ready once GOOGLE_CLIENT_ID is added in configuration. Use Email/Password below in the meantime.
+                        <div className="w-full p-3 rounded-xl bg-ivory border border-gold/50 text-center text-xs font-semibold text-crimson">
+                          Google Sign-In is unavailable because GOOGLE_CLIENT_ID is not configured.
                         </div>
                       )}
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-[11px] font-bold uppercase text-charcoal/50">
-                    <div className="flex-1 h-px bg-gold/30"></div>
-                    <span>{bi("or use credentials", "या क्रेडेंशियल से")}</span>
-                    <div className="flex-1 h-px bg-gold/30"></div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 bg-ivory p-1 rounded-xl border border-gold/30 text-xs font-extrabold">
-                    <button type="button" onClick={() =>setAuthMode('login')} className={`py-2 rounded-lg ${authMode === 'login' ? 'bg-plum text-white' : 'text-navy'}`}>
-                      {bi("Sign In", "साइन इन")}
-                    </button>
-                    <button type="button" onClick={() =>setAuthMode('register')} className={`py-2 rounded-lg ${authMode === 'register' ? 'bg-plum text-white' : 'text-navy'}`}>
-                      {bi("Create Profile", "नई प्रोफ़ाइल")}
-                    </button>
-                  </div>
-
-                  <form onSubmit={handleAuthSubmit} className="space-y-3">
-                    {authMode === 'register' && (
-                      <div>
-                        <label className="block text-xs font-bold text-plum mb-1">{bi("Full Name (Permanent Leaderboard Name)", "पूरा नाम (लीडरबोर्ड हेतु)")}</label>
-                        <input type="text" required value={authFullName} onChange={e =>setAuthFullName(e.target.value)} placeholder="e.g. Aarav Sharma" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
-                      </div>
+                    {authBusy && (
+                      <p className="text-xs font-bold text-plumMid">{bi("Verifying your Google account...", "आपके गूगल खाते का सत्यापन हो रहा है...")}</p>
                     )}
-                    <div>
-                      <label className="block text-xs font-bold text-plum mb-1">{bi("Email or Username", "ईमेल या यूज़रनेम")}</label>
-                      <input type="text" required value={authUsername} onChange={e =>setAuthUsername(e.target.value)} placeholder="e.g. aarav@example.com" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-plum mb-1">{bi("Password", "पासवर्ड")}</label>
-                      <input type="password" required minLength={4} value={authPassword} onChange={e =>setAuthPassword(e.target.value)} placeholder="At least 4 characters" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
-                    </div>
-                    <button type="submit" disabled={authBusy} className="w-full py-3 rounded-xl bg-crimson hover:bg-plum text-ivory font-extrabold text-sm shadow transition-colors disabled:opacity-50">
-                      {authBusy ? bi("Signing in...", "प्रतीक्षा करें...") : (authMode === 'register' ? bi("Create Permanent Profile", "स्थायी प्रोफ़ाइल बनाएँ") : bi("Sign In", "साइन इन करें"))}
-                    </button>
-                  </form>
+                  </div>
                 </div>
               </section>
             ) : (
@@ -1390,22 +1458,14 @@
                           <span> {bi("Unique Aspirants Tested", "कुल परीक्षार्थी")}:</span>
                           <span className="px-2 py-0.5 rounded-md bg-tealBrand text-white font-black">{computedUniquePlayers}</span>
                         </div>
-                        {userProfile ? (
+                        {userProfile && (
                           <button
                             type="button"
                             onClick={() => { setProfileTab('overview'); setShowProfileModal(true); syncProfileFromServer(); }}
                             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-plum text-goldPale hover:bg-crimson font-extrabold text-xs shadow-sm transition-colors"
                           >
-                            <span> {userProfile.fullName}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-gold text-plumNavy text-[10px] font-black"> {savedQuestions.length}</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => { setAuthMode('login'); setShowAuthModal(true); }}
-                            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-crimson hover:bg-plum text-ivory font-extrabold text-xs shadow-sm transition-colors"
-                          >
-                            <span>Student Login / Permanent Profile</span>
+                            <span>{userProfile.fullName}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-gold text-plumNavy text-[10px] font-black">{savedQuestions.length} Saved</span>
                           </button>
                         )}
                       </div>
@@ -1622,7 +1682,7 @@
                       <div className="font-serif font-bold text-navy text-base mt-0.5">t.me/dsssbtgtbyAarG</div>
                       <div className="text-xs text-tealBrand font-semibold mt-0.5">Daily Quiz Links &amp; Class PDFs →</div>
                     </div>
-                    <span className="text-2xl"></span>
+                    <span className="text-xs font-black uppercase text-tgBlue">Join</span>
                   </a>
 
                   <a
@@ -1636,7 +1696,7 @@
                       <div className="font-serif font-bold text-navy text-base mt-0.5">@thatunemployedteacher</div>
                       <div className="text-xs text-tealBrand font-semibold mt-0.5">Exam Updates &amp; Quick Tips →</div>
                     </div>
-                    <span className="text-2xl"></span>
+                    <span className="text-xs font-black uppercase text-igMagenta">Follow</span>
                   </a>
                 </section>
               </div>
@@ -1964,7 +2024,11 @@
                                     <span>|</span>
                                     <span className="text-crimson"> {bi("Negative Marking", "नेगेटिव मार्किंग")}: <strong>-{quiz.negativeMarks}</strong></span>
                                     <span>|</span>
-                                    <span> {bi("No Question Timer", "कोई समय सीमा नहीं")}</span>
+                                    <span className={quiz.timeLimitMinutes > 0 ? "text-plum font-extrabold" : ""}>
+                                      {quiz.timeLimitMinutes > 0
+                                        ? `${bi("Time Limit", "समय सीमा")}: ${quiz.timeLimitMinutes} ${bi("min", "मिनट")}`
+                                        : bi("Untimed", "कोई समय सीमा नहीं")}
+                                    </span>
                                     {lbCount >0 && (
                                       <>
                                         <span>|</span>
@@ -2040,30 +2104,24 @@
 
                   {/* Form Body */}
                   <form onSubmit={handleBeginQuiz} className="p-6 md:p-8 space-y-6">
-                    {/* 1. Student Name Entry */}
+                    {/* 1. Verified Google Profile Name */}
                     <div>
                       <label className="block text-xs font-extrabold uppercase tracking-wider text-plum mb-2">
-                        1. Enter Your Full Name (अपना नाम दर्ज करें) *
+                        1. Verified Candidate Name (Google Account)
                       </label>
                       <div className="relative">
                         <input
                           type="text"
                           value={studentName}
-                          readOnly={Boolean(userProfile)}
-                          onChange={(e) => {
-                            setStudentName(e.target.value);
-                            setNameError('');
-                          }}
-                          placeholder="e.g. Priya Sharma / प्रिया शर्मा"
-                          className="w-full px-4 py-3.5 rounded-xl bg-ivory border-2 border-gold/50 focus:border-crimson focus:outline-none text-navy font-bold text-base"
-                          autoFocus
+                          readOnly
+                          className="w-full px-4 py-3.5 rounded-xl bg-ivory border-2 border-gold/50 text-navy font-bold text-base cursor-not-allowed"
                         />
                       </div>
                       {nameError && (
                         <p className="text-xs font-bold text-crimson mt-1.5">{nameError}</p>
                       )}
                       <p className="text-[11px] text-charcoal/70 mt-1.5">
-                        Your name will appear alongside your score and rank on the Quiz Leaderboard.
+                        Linked automatically to your signed-in Google profile for verified leaderboard rankings.
                       </p>
                     </div>
 
@@ -2095,13 +2153,13 @@
                       </div>
                     </div>
 
-                    {/* 3. DSSSB Negative Marking Rules Box */}
-                    <div className="p-4 rounded-2xl bg-ivory border border-gold/40 space-y-2">
+                    {/* 3. DSSSB Marking & Admin Timer Rules Box */}
+                    <div className="p-4 rounded-2xl bg-ivory border border-gold/40 space-y-2.5">
                       <div className="text-xs font-extrabold uppercase text-plum flex items-center justify-between">
-                        <span>Evaluation &amp; Negative Marking Scheme</span>
+                        <span>Evaluation &amp; Timer Rules</span>
                         <span>{activeQuiz.questions.length} Questions</span>
                       </div>
-                      <div className="grid grid-cols-3 gap-2 text-center pt-1">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center pt-1">
                         <div className="p-2 rounded-xl bg-white border border-tealBrand/30">
                           <div className="text-xs font-bold text-charcoal/70">Correct</div>
                           <div className="text-sm font-black text-tealBrand">+{activeQuiz.positiveMarks} Mark</div>
@@ -2112,9 +2170,20 @@
                         </div>
                         <div className="p-2 rounded-xl bg-white border border-gold/40">
                           <div className="text-xs font-bold text-charcoal/70">Unattempted</div>
-                          <div className="text-sm font-black text-navy">0 Mark (No Loss)</div>
+                          <div className="text-sm font-black text-navy">0 Mark</div>
+                        </div>
+                        <div className="p-2 rounded-xl bg-white border border-plum/30">
+                          <div className="text-xs font-bold text-charcoal/70">Time Limit</div>
+                          <div className="text-sm font-black text-plum">
+                            {activeQuiz.timeLimitMinutes > 0 ? `${activeQuiz.timeLimitMinutes} Min` : "Untimed"}
+                          </div>
                         </div>
                       </div>
+                      {activeQuiz.timeLimitMinutes > 0 && (
+                        <p className="text-[11px] font-semibold text-crimson pt-1">
+                          Admin-controlled timer: starts immediately, cannot be paused or extended, and submits automatically when time expires.
+                        </p>
+                      )}
                     </div>
 
                     {/* Submit / Start Button */}
@@ -2128,10 +2197,11 @@
                       </button>
                       <button
                         type="submit"
-                        className="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-crimson to-crimsonLight hover:from-plum hover:to-crimson text-ivory font-extrabold text-base shadow-lg flex items-center justify-center gap-2 transition-all"
+                        disabled={isStartingQuiz}
+                        className="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-crimson to-crimsonLight hover:from-plum hover:to-crimson text-ivory font-extrabold text-base shadow-lg flex items-center justify-center gap-2 transition-all disabled:opacity-60"
                       >
-                        <span>Start Practice Quiz</span>
-                        <span>→</span>
+                        <span>{isStartingQuiz ? "Starting Quiz..." : "Start Practice Quiz"}</span>
+                        {!isStartingQuiz && <span>→</span>}
                       </button>
                     </div>
                   </form>
@@ -2158,6 +2228,20 @@
                     </div>
 
                     <div className="flex items-center gap-2 text-xs font-bold">
+                      {remainingSec !== null && (
+                        <span
+                          className={`px-3.5 py-1.5 rounded-full font-mono text-sm font-black border-2 shadow ${
+                            remainingSec <= 60
+                              ? 'bg-crimson text-white border-gold animate-pulse'
+                              : remainingSec <= 120
+                              ? 'bg-gold text-plumNavy border-white'
+                              : 'bg-plumNavy text-goldPale border-gold'
+                          }`}
+                          title="Admin-controlled quiz timer"
+                        >
+                          Time Left: {formatTimer(remainingSec)}
+                        </span>
+                      )}
                       <span className="px-3 py-1 rounded-full bg-tealBrand text-white">
                         +{activeQuiz.positiveMarks}
                       </span>
@@ -2307,6 +2391,23 @@
                 {/* Right Column: Question Palette & Final Submit Box (4 cols) */}
                 <div className="lg:col-span-4 space-y-4">
                   <div className="brand-card rounded-3xl p-5 space-y-4 sticky top-24">
+                    {remainingSec !== null && (
+                      <div className={`p-3 rounded-2xl border-2 text-center ${
+                        remainingSec <= 60
+                          ? 'bg-crimson/10 border-crimson text-crimson'
+                          : remainingSec <= 120
+                          ? 'bg-amber-50 border-gold text-navy'
+                          : 'bg-ivory border-gold/50 text-plum'
+                      }`}>
+                        <div className="text-[10px] font-extrabold uppercase tracking-wider opacity-80">
+                          Remaining Time (Auto-Submit)
+                        </div>
+                        <div className="font-mono text-2xl font-black mt-0.5">
+                          {formatTimer(remainingSec)}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="border-b border-gold/30 pb-3 flex items-center justify-between">
                       <h4 className="font-serif font-bold text-base text-navy">Question Palette</h4>
                       <span className="text-xs font-bold text-plum">
@@ -2413,6 +2514,7 @@
                       </h2>
                       <p className="text-xs text-goldPale font-semibold">
                         Attempted by <strong className="text-white underline">{lastResult.studentName}</strong> • {lastResult.timestamp}
+                        {lastResult.timeTakenSec > 0 ? ` • Time Taken: ${formatTimer(lastResult.timeTakenSec)}` : ""}
                       </p>
                     </div>
 
@@ -2609,7 +2711,7 @@
                         {activeLeaderboard.map((row, rIdx) => {
                           const rank = rIdx + 1;
                           const isMe = row.studentName.trim().toLowerCase() === lastResult.studentName.trim().toLowerCase();
-                          const medal = rank === 1 ? '' : rank === 2 ? '' : rank === 3 ? '' : `#${rank}`;
+                          const medal = rank === 1 ? 'Rank #1' : rank === 2 ? 'Rank #2' : rank === 3 ? 'Rank #3' : `#${rank}`;
 
                           return (
                             <tr
@@ -2824,42 +2926,7 @@
           {/* =====================================================================
               BOTTOM RUNNING FOOTER (Tricolor Top Rule + 3 Balanced Zones)
           ===================================================================== */}
-                    {/* Student Login / Register Modal */}
-          {showAuthModal && (
-            <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl max-w-md w-full p-6 border-t-4 border-t-crimson shadow-2xl space-y-4 animate-fade">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-serif text-xl font-black text-navy">
-                    {authMode === 'register' ? 'Create Permanent Profile' : 'Student Login'}
-                  </h3>
-                  <button type="button" onClick={() =>setShowAuthModal(false)} className="text-charcoal/60 hover:text-crimson font-black text-lg"></button>
-                </div>
-                <div className="grid grid-cols-2 gap-2 bg-ivory p-1 rounded-xl border border-gold/30 text-xs font-extrabold">
-                  <button type="button" onClick={() =>setAuthMode('login')} className={`py-2 rounded-lg ${authMode === 'login' ? 'bg-plum text-white' : 'text-navy'}`}>Sign In</button>
-                  <button type="button" onClick={() =>setAuthMode('register')} className={`py-2 rounded-lg ${authMode === 'register' ? 'bg-plum text-white' : 'text-navy'}`}>New Account</button>
-                </div>
-                <form onSubmit={handleAuthSubmit} className="space-y-3">
-                  {authMode === 'register' && (
-                    <div>
-                      <label className="block text-xs font-bold text-plum mb-1">Full Name (shown on Leaderboard)</label>
-                      <input type="text" required value={authFullName} onChange={e =>setAuthFullName(e.target.value)} placeholder="e.g. Aarav Sharma" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
-                    </div>
-                  )}
-                  <div>
-                    <label className="block text-xs font-bold text-plum mb-1">Username or Email</label>
-                    <input type="text" required value={authUsername} onChange={e =>setAuthUsername(e.target.value)} placeholder="e.g. aarav_tgt" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-plum mb-1">Password</label>
-                    <input type="password" required minLength={4} value={authPassword} onChange={e =>setAuthPassword(e.target.value)} placeholder="At least 4 characters" className="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 text-sm focus:outline-none focus:border-crimson" />
-                  </div>
-                  <button type="submit" disabled={authBusy} className="w-full py-3 rounded-xl bg-crimson hover:bg-plum text-ivory font-extrabold text-sm shadow transition-colors disabled:opacity-50">
-                    {authBusy ? 'Please wait...' : (authMode === 'register' ? 'Create Account & Sign In' : 'Sign In to Profile')}
-                  </button>
-                </form>
-              </div>
-            </div>
-          )}
+          {/* Google Sign-In Only: Legacy password modal removed */}
 
           {/* Permanent Student Profile Modal (Overview | Attempt History | Saved Questions) */}
           {showProfileModal && userProfile && (
@@ -2872,7 +2939,7 @@
                   </div>
                   <div className="flex items-center gap-2">
                     <button type="button" onClick={handleLogout} className="px-3 py-1.5 rounded-lg bg-crimson text-white text-xs font-bold">Logout</button>
-                    <button type="button" onClick={() =>setShowProfileModal(false)} className="px-2 py-1 text-goldPale hover:text-white font-black text-lg"></button>
+                    <button type="button" onClick={() =>setShowProfileModal(false)} className="px-2.5 py-1 rounded-lg bg-white/15 text-goldPale hover:text-white font-bold text-xs">Close</button>
                   </div>
                 </div>
 
