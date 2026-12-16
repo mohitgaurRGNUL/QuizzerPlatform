@@ -209,9 +209,108 @@
     // 2. BUILT-IN SAMPLE BILINGUAL QUIZ (Failsafe / Instant Preview)
     // Automatically displays if Google Sheet hasn't loaded yet or for demo testing
     // ============================================================================
+    // ============================================================================
+    // MOCK TEST SERIES CONFIGURATION (3 Categories x 38 Centralized Chapters)
+    // ============================================================================
+    const MOCK_CATEGORIES = [
+      {
+        id: "video-quizzes",
+        titleEn: "Video-Based Quizzes",
+        titleHi: "वीडियो-आधारित क्विज़",
+        descEn: "Practice MCQs directly aligned with each YouTube class lecture for immediate concept lock-in.",
+        descHi: "प्रत्येक यूट्यूब क्लास लेक्चर पर आधारित परीक्षा-स्तरीय बहुविकल्पीय प्रश्न।",
+        icon: "🎬",
+        accent: "border-t-ytRed"
+      },
+      {
+        id: "mini-mocks",
+        titleEn: "Mini Mocks",
+        titleHi: "मिनी मॉक टेस्ट",
+        descEn: "Focused chapter-wise mini mock tests to build speed, accuracy, and negative-marking discipline.",
+        descHi: "गति, सटीकता और नेगेटिव मार्किंग अनुशासन के लिए अध्याय-वार मिनी मॉक टेस्ट।",
+        icon: "⚡",
+        accent: "border-t-gold"
+      },
+      {
+        id: "pyq-mocks",
+        titleEn: "Previous Year Questions (PYQ-Based Mocks)",
+        titleHi: "पिछले वर्षों के प्रश्न (PYQ-आधारित मॉक)",
+        descEn: "Authentic DSSSB TGT Natural Science previous-year question sets organized chapter by chapter.",
+        descHi: "अध्याय-वार व्यवस्थित वास्तविक DSSSB TGT प्राकृतिक विज्ञान पिछले वर्षों के प्रश्न।",
+        icon: "📘",
+        accent: "border-t-crimson"
+      }
+    ];
+
+    const SYLLABUS_CHAPTERS = [
+      { id: 1, titleEn: "Effect of Current", titleHi: "विद्युत धारा का प्रभाव" },
+      { id: 2, titleEn: "Light", titleHi: "प्रकाश" },
+      { id: 3, titleEn: "Sources of Energy", titleHi: "ऊर्जा के स्रोत" },
+      { id: 4, titleEn: "Motion: Force and Newton's Laws", titleHi: "गति: बल एवं न्यूटन के नियम" },
+      { id: 5, titleEn: "Gravitation: Work, Energy and Power", titleHi: "गुरुत्वाकर्षण: कार्य, ऊर्जा एवं शक्ति" },
+      { id: 6, titleEn: "Floatation", titleHi: "प्लवन (Floatation)" },
+      { id: 7, titleEn: "Sound", titleHi: "ध्वनि" },
+      { id: 8, titleEn: "Matter – Nature and Behaviour: States of Matter", titleHi: "पदार्थ – प्रकृति एवं व्यवहार: पदार्थ की अवस्थाएँ" },
+      { id: 9, titleEn: "Structure of Atom", titleHi: "परमाणु की संरचना" },
+      { id: 10, titleEn: "Periodic Classification of Elements", titleHi: "तत्वों का आवर्त वर्गीकरण" },
+      { id: 11, titleEn: "Chemical Substances", titleHi: "रासायनिक पदार्थ" },
+      { id: 12, titleEn: "Chemical Reactions", titleHi: "रासायनिक अभिक्रियाएँ" },
+      { id: 13, titleEn: "Metals and Non-Metals", titleHi: "धातु एवं अधातु" },
+      { id: 14, titleEn: "Carbon Compounds", titleHi: "कार्बन एवं उसके यौगिक" },
+      { id: 15, titleEn: "Man Made Material", titleHi: "मानव निर्मित पदार्थ" },
+      { id: 16, titleEn: "Life Processes", titleHi: "जैव प्रक्रम" },
+      { id: 17, titleEn: "Control & Co-Ordination", titleHi: "नियंत्रण एवं समन्वय" },
+      { id: 18, titleEn: "Reproduction", titleHi: "जनन" },
+      { id: 19, titleEn: "Heredity and Evolution", titleHi: "आनुवंशिकता एवं जैव विकास" },
+      { id: 20, titleEn: "The Human Eye and the Colourful World", titleHi: "मानव नेत्र तथा रंगबिरंगा संसार" },
+      { id: 21, titleEn: "The Fundamental Unit of Life", titleHi: "जीवन की मौलिक इकाई" },
+      { id: 22, titleEn: "Tissues", titleHi: "ऊतक" },
+      { id: 23, titleEn: "Diversity of Living Organisms", titleHi: "जीवों में विविधता" },
+      { id: 24, titleEn: "Why Do We Fall Ill", titleHi: "हम बीमार क्यों होते हैं" },
+      { id: 25, titleEn: "Our Environment", titleHi: "हमारा पर्यावरण" },
+      { id: 26, titleEn: "Natural Resources", titleHi: "प्राकृतिक संसाधन" },
+      { id: 27, titleEn: "Improvement in Food Resources", titleHi: "खाद्य संसाधनों में सुधार" },
+      { id: 28, titleEn: "Bone and Cartilage", titleHi: "अस्थि एवं उपास्थि" },
+      { id: 29, titleEn: "Animal Diversity", titleHi: "जंतु विविधता" },
+      { id: 30, titleEn: "Comparative Anatomy and Developmental Biology of Vertebrates", titleHi: "कशेरुकियों की तुलनात्मक शारीरिकी एवं विकासात्मक जीवविज्ञान" },
+      { id: 31, titleEn: "Physiology and Biochemistry", titleHi: "शरीर क्रिया विज्ञान एवं जैव रसायन" },
+      { id: 32, titleEn: "Applied Zoology", titleHi: "अनुप्रयुक्त प्राणिविज्ञान" },
+      { id: 33, titleEn: "Aquatic Biology", titleHi: "जलीय जीवविज्ञान" },
+      { id: 34, titleEn: "Immunology", titleHi: "प्रतिरक्षा विज्ञान" },
+      { id: 35, titleEn: "Reproductive Biology", titleHi: "प्रजनन जीवविज्ञान" },
+      { id: 36, titleEn: "Insect, Vectors and Diseases", titleHi: "कीट, रोगवाहक एवं रोग" },
+      { id: 37, titleEn: "Sericulture", titleHi: "रेशम कीट पालन (Sericulture)" },
+      { id: 38, titleEn: "Teaching Education and Methodology", titleHi: "शिक्षण शिक्षा एवं पद्धति" }
+    ];
+
+    // Helper to infer categoryId & chapterId for quizzes without explicit fields
+    const inferChapterId = (quiz) => {
+      if (quiz.chapterId !== undefined && quiz.chapterId !== null && quiz.chapterId !== "") {
+        return Number(quiz.chapterId);
+      }
+      const hay = `${quiz.id || ""} ${quiz.title || ""} ${quiz.topic || ""}`.toLowerCase();
+      for (const ch of SYLLABUS_CHAPTERS) {
+        const key = ch.titleEn.toLowerCase().split(":")[0].split("–")[0].trim();
+        if (key.length >= 4 && hay.includes(key)) return ch.id;
+      }
+      return 37;
+    };
+
+    const inferCategoryId = (quiz) => {
+      if (quiz.categoryId && MOCK_CATEGORIES.some(c => c.id === quiz.categoryId)) {
+        return quiz.categoryId;
+      }
+      const hay = `${quiz.id || ""} ${quiz.title || ""} ${quiz.topic || ""}`.toLowerCase();
+      if (hay.includes("mini")) return "mini-mocks";
+      if (hay.includes("pyq") && !quiz.youtubeUrl) return "pyq-mocks";
+      return "video-quizzes";
+    };
+
     const SAMPLE_QUIZZES = [
       {
         id: "sericulture-pyq-01",
+        categoryId: "video-quizzes",
+        chapterId: 37,
         title: "Sericulture Practice Quiz (रेशम कीट पालन)",
         topic: "Sericulture • Economic Zoology",
         classNumber: "Class 01 • Daily Practice",
@@ -355,6 +454,8 @@
         positiveMarks: pos,
         negativeMarks: neg,
         questions: qs,
+        categoryId: inferCategoryId(rawQuiz),
+        chapterId: inferChapterId(rawQuiz),
         youtubeUrl: rawQuiz.youtubeUrl || "",
         questionCount: qs.length || rawQuiz.questionCount || 0
       };
@@ -363,6 +464,47 @@
     function App() {
       // Views: 'home' | 'start-modal' | 'quiz' | 'result' | 'leaderboard'
       const [view, setView] = useState('home');
+      // --- v3: 4-Level Hierarchical Mock Test Series Navigation State ---
+      const [selectedCategoryId, setSelectedCategoryId] = useState(null);
+      const [selectedChapterId, setSelectedChapterId] = useState(null);
+      const [chapterSearch, setChapterSearch] = useState("");
+
+      const bi = (en, hi) => {
+        if (language === 'HI') return hi || en;
+        if (language === 'BOTH') return hi && hi !== en ? `${en} (${hi})` : en;
+        return en;
+      };
+
+      const openSeriesCategories = () => {
+        setSelectedCategoryId(null);
+        setSelectedChapterId(null);
+        setChapterSearch("");
+        setView('series-categories');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const openSeriesChapters = (catId) => {
+        setSelectedCategoryId(catId);
+        setSelectedChapterId(null);
+        setChapterSearch("");
+        setView('series-chapters');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const openChapterMocks = (chId) => {
+        setSelectedChapterId(chId);
+        setView('series-mocks');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const getCategoryMockCount = (catId) =>
+        quizzes.filter(q => (q.categoryId || inferCategoryId(q)) === catId).length;
+
+      const getChapterMocks = (catId, chId) =>
+        quizzes.filter(q => (q.categoryId || inferCategoryId(q)) === catId && Number(q.chapterId || inferChapterId(q)) === Number(chId));
+
+      const activeCategoryObj = MOCK_CATEGORIES.find(c => c.id === selectedCategoryId) || null;
+      const activeChapterObj = SYLLABUS_CHAPTERS.find(c => c.id === Number(selectedChapterId)) || null;
       const [quizzes, setQuizzes] = useState(SAMPLE_QUIZZES.map(normalizeQuiz));
       const [isLoading, setIsLoading] = useState(false);
 
@@ -994,9 +1136,7 @@
                     <h1 className="font-serif text-lg md:text-2xl font-black tracking-tight text-ivory group-hover:text-goldPale transition-colors">
                       DSSSB TGT by AarG
                     </h1>
-                    <span className="hidden sm:inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold text-plumNavy shadow-sm">
-                      PYQ Priority
-                    </span>
+
                   </div>
                   <p className="text-xs md:text-sm font-bold uppercase tracking-wider text-goldPale">
                     PYQs &amp; Mock Tests | Everyday Practice Quiz
@@ -1042,7 +1182,7 @@
                     onClick={() => setView('home')}
                     className="px-3 py-1.5 rounded-xl bg-ivory/15 hover:bg-ivory/25 text-ivory text-xs font-bold border border-gold/30"
                   >
-                    All Quizzes
+                    {bi("Home", "होम")}
                   </button>
                 )}
               </div>
@@ -1071,15 +1211,31 @@
                       </div>
 
                       <h2 className="font-serif text-2xl md:text-4xl font-black text-navy leading-tight">
-                        Master DSSSB TGT With Daily <span className="text-crimson underline decoration-gold decoration-4 underline-offset-4">Previous Year Questions</span>
+                        {language === 'HI' ? (
+                          <>दैनिक <span className="text-crimson underline decoration-gold decoration-4 underline-offset-4">परीक्षा-स्तरीय अभ्यास</span> के साथ DSSSB TGT में महारत हासिल करें</>
+                        ) : (
+                          <>Master DSSSB TGT With Daily <span className="text-crimson underline decoration-gold decoration-4 underline-offset-4">Exam-Level Practice</span></>
+                        )}
                       </h2>
+                      {language === 'BOTH' && (
+                        <p className="font-serif text-base md:text-lg font-bold text-plum -mt-2">
+                          दैनिक परीक्षा-स्तरीय अभ्यास के साथ DSSSB TGT में महारत हासिल करें
+                        </p>
+                      )}
 
                       <p className="text-charcoal text-sm md:text-base leading-relaxed">
-                        Attend the class, then strengthen your preparation with our topic-wise <strong>{quizzes[0] ? `${quizzes[0].questionCount}-Question Practice Quizzes` : "Daily Practice Quizzes"}</strong> featuring authentic <strong>DSSSB PYQs</strong>, official negative marking, equations &amp; diagrams, instant bilingual toggle, and live rank leaderboards.
+                        {language === 'HI'
+                          ? "सिलेबस पढ़ना केवल आधी लड़ाई है—असली परीक्षा के दबाव को संभालना ही ऑफर लेटर दिलाता है। आधिकारिक नेगेटिव मार्किंग, द्विभाषी सहायता और लाइव लीडरबोर्ड के साथ अध्याय-वार टेस्ट और वास्तविक मॉक का अभ्यास करें—ताकि परीक्षा का दिन भी एक और मॉक सत्र जैसा लगे।"
+                          : "Studying the syllabus is only half the battle—handling real exam pressure is what earns the offer letter. Practice through topic-wise tests and real-life mocks with official negative marking, bilingual support, and live leaderboards—so when exam day arrives, it feels like just another mock session."}
                       </p>
+                      {language === 'BOTH' && (
+                        <p className="text-charcoal/85 text-xs md:text-sm leading-relaxed -mt-2">
+                          सिलेबस पढ़ना केवल आधी लड़ाई है—असली परीक्षा के दबाव को संभालना ही ऑफर लेटर दिलाता है। आधिकारिक नेगेटिव मार्किंग, द्विभाषी सहायता और लाइव लीडरबोर्ड के साथ अध्याय-वार टेस्ट और वास्तविक मॉक का अभ्यास करें—ताकि परीक्षा का दिन भी एक और मॉक सत्र जैसा लगे।
+                        </p>
+                      )}
                       <div className="flex flex-wrap items-center gap-2.5">
                         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-tealBrand/10 border border-tealBrand/30 text-tealBrand font-extrabold text-xs">
-                          <span>👥 Unique Players Tested:</span>
+                          <span>👥 {bi("Unique Aspirants Tested", "कुल परीक्षार्थी")}:</span>
                           <span className="px-2 py-0.5 rounded-md bg-tealBrand text-white font-black">{computedUniquePlayers}</span>
                         </div>
                         {userProfile ? (
@@ -1108,8 +1264,8 @@
                       {/* Platform Highlights Metadata Grid */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
                         <div className="p-3 rounded-2xl bg-ivory border border-gold/30">
-                          <div className="text-[11px] font-bold uppercase text-plumMid">Question Priority</div>
-                          <div className="text-sm font-extrabold text-crimson mt-0.5">DSSSB PYQs First</div>
+                          <div className="text-[11px] font-bold uppercase text-plumMid">{bi("Ultimate Goal", "अंतिम लक्ष्य")}</div>
+                          <div className="text-sm font-extrabold text-crimson mt-0.5">{bi("Road to Offer Letter", "ऑफर लेटर की राह")}</div>
                         </div>
                         <div className="p-3 rounded-2xl bg-ivory border border-gold/30">
                           <div className="text-[11px] font-bold uppercase text-plumMid">Medium</div>
@@ -1165,7 +1321,7 @@
                   </div>
                 </section>
 
-                {/* Daily Practice Quizzes List Section */}
+                {/* Dedicated Mock Test Series Entry Section (Replaces flat quiz list on Homepage) */}
                 <section className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-crimson/20 pb-3">
                     <div className="flex items-center gap-3">
@@ -1174,10 +1330,10 @@
                       </span>
                       <div>
                         <h3 className="font-serif text-xl md:text-2xl font-black text-navy">
-                          Available Topic-Wise Practice Quizzes
+                          {bi("Official Mock Test Series", "आधिकारिक मॉक टेस्ट सीरीज़")}
                         </h3>
                         <p className="text-xs text-plumMid font-semibold">
-                          Select a quiz below, enter your name, and check your rank on the live leaderboard
+                          {bi("Structured by Category & 38-Chapter Syllabus for Focused Exam Practice", "अध्याय-वार 38 अध्यायों एवं 3 श्रेणियों में व्यवस्थित परीक्षा-स्तरीय अभ्यास")}
                         </p>
                       </div>
                     </div>
@@ -1187,89 +1343,57 @@
                       className="px-3.5 py-2 rounded-xl bg-white border border-gold/50 hover:border-crimson text-navy text-xs font-bold flex items-center gap-2 shadow-sm transition-all"
                     >
                       <Icons.RefreshCw className={isLoading ? "animate-spin text-crimson" : "text-crimson"} />
-                      <span>Refresh Quizzes</span>
+                      <span>{bi("Refresh Mocks", "रिफ्रेश करें")}</span>
                     </button>
                   </div>
 
-                  {/* Quiz Cards Grid */}
-                  <div className="grid grid-cols-1 gap-4">
-                    {quizzes.map((quiz, idx) => {
-                      const pyqCount = (quiz.questions || []).filter(q => q.isPYQ).length;
-                      const totalQ = quiz.questions?.length || quiz.questionCount || 0;
-                      const lbCount = (leaderboards[quiz.id] || []).length;
+                  {/* Prominent Entry Card */}
+                  <div
+                    onClick={openSeriesCategories}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openSeriesCategories(); }}
+                    className="brand-card rounded-3xl overflow-hidden border-t-4 border-t-crimson hover:border-crimson hover:shadow-xl transition-all cursor-pointer group"
+                  >
+                    <div className="chapter-gradient px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-ivory">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-3 py-0.5 rounded-full bg-gold text-plumNavy text-xs font-black uppercase tracking-wider">
+                          {bi("Part B • Complete Syllabus", "भाग B • संपूर्ण पाठ्यक्रम")}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-ivory/15 text-goldPale text-xs font-bold border border-gold/30">
+                          {bi("Exam Level MCQs", "परीक्षा स्तरीय प्रश्न")}
+                        </span>
+                      </div>
+                      <span className="text-xs font-bold text-goldPale">
+                        📚 3 {bi("Categories", "श्रेणियाँ")} • 38 {bi("Chapters", "अध्याय")} • {quizzes.length} {bi(quizzes.length === 1 ? "Live Mock" : "Live Mocks", "लाइव मॉक")}
+                      </span>
+                    </div>
 
-                      return (
-                        <div
-                          key={quiz.id || idx}
-                          className="brand-card rounded-2xl p-5 md:p-6 hover:border-crimson transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-l-crimson"
-                        >
-                          <div className="space-y-2">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="px-2.5 py-0.5 rounded-md bg-crimson text-goldPale text-xs font-extrabold uppercase tracking-wider">
-                                {quiz.classNumber || `Quiz #${idx + 1}`}
-                              </span>
-                              <span className="px-2.5 py-0.5 rounded-md bg-plum/10 text-plum text-xs font-bold border border-plum/20">
-                                {pyqCount > 0 ? `${pyqCount} PYQs Priority` : 'PYQ Based'}
-                              </span>
-                              <span className="px-2.5 py-0.5 rounded-md bg-tealBrand/10 text-tealBrand text-xs font-bold">
-                                हिन्दी / English
-                              </span>
-                            </div>
-
-                            <h4 className="font-serif text-lg md:text-xl font-black text-navy">
-                              {quiz.title}
-                            </h4>
-
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-charcoal/80">
-                              <span>📝 <strong>{totalQ}</strong> Questions</span>
-                              <span>•</span>
-                              <span className="text-tealBrand">✅ Correct: <strong>+{quiz.positiveMarks}</strong></span>
-                              <span>•</span>
-                              <span className="text-crimson">⚠️ Negative Marking: <strong>-{quiz.negativeMarks}</strong></span>
-                              <span>•</span>
-                              <span>⏱️ No Question Timer</span>
-                              {lbCount > 0 && (
-                                <>
-                                  <span>•</span>
-                                  <span className="text-plum font-bold">🏆 {lbCount} Students Ranked</span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Action Buttons: Share Direct Link, View Leaderboard, Start Quiz */}
-                          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                            <button
-                              onClick={(e) => shareQuizLink(quiz, e)}
-                              className="px-3.5 py-2.5 rounded-xl bg-ivory hover:bg-goldPale/40 text-navy border border-gold/50 text-xs font-bold flex items-center gap-1.5 transition-colors"
-                              title="Copy Direct Shareable Quiz Link for Telegram/WhatsApp"
-                            >
-                              <Icons.Share2 />
-                              <span>Share Link</span>
-                            </button>
-
-                            <button
-                              onClick={() => {
-                                setActiveQuiz(normalizeQuiz(quiz));
-                                setView('leaderboard');
-                              }}
-                              className="px-3.5 py-2.5 rounded-xl bg-plum/10 hover:bg-plum/20 text-plum border border-plum/25 text-xs font-bold flex items-center gap-1.5 transition-colors"
-                            >
-                              <Icons.Trophy />
-                              <span>Leaderboard</span>
-                            </button>
-
-                            <button
-                              onClick={() => openQuizEntry(quiz)}
-                              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-crimson to-crimsonLight hover:from-plum hover:to-crimson text-ivory font-extrabold text-sm flex items-center gap-2 shadow-md transition-all"
-                            >
-                              <Icons.Play />
-                              <span>Attempt Quiz</span>
-                            </button>
-                          </div>
+                    <div className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                      <div className="space-y-3">
+                        <h4 className="font-serif text-2xl md:text-3xl font-black text-navy group-hover:text-crimson transition-colors">
+                          {bi("DSSSB TGT Natural Science – Part B Mock Test Series", "DSSSB TGT प्राकृतिक विज्ञान – भाग B मॉक टेस्ट सीरीज़")}
+                        </h4>
+                        <p className="text-sm text-charcoal/85 leading-relaxed max-w-2xl">
+                          {bi(
+                            "Access Video-Based Quizzes, Mini Mocks, and PYQ-Based Mocks systematically organized across all 38 DSSSB TGT Natural Science chapters—with +1 / -0.25 negative marking, bilingual toggle, and live rank leaderboards.",
+                            "सभी 38 DSSSB TGT प्राकृतिक विज्ञान अध्यायों में व्यवस्थित वीडियो-आधारित क्विज़, मिनी मॉक और PYQ-आधारित मॉक का अभ्यास करें—आधिकारिक +1 / -0.25 नेगेटिव मार्किंग और लाइव लीडरबोर्ड के साथ।"
+                          )}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-bold">
+                          <span className="px-3 py-1 rounded-xl bg-ivory border border-gold/40 text-navy">🎬 {bi("Video-Based Quizzes", "वीडियो-आधारित क्विज़")}</span>
+                          <span className="px-3 py-1 rounded-xl bg-ivory border border-gold/40 text-navy">⚡ {bi("Mini Mocks", "मिनी मॉक")}</span>
+                          <span className="px-3 py-1 rounded-xl bg-ivory border border-gold/40 text-navy">📘 {bi("PYQ-Based Mocks", "PYQ-आधारित मॉक")}</span>
                         </div>
-                      );
-                    })}
+                      </div>
+
+                      <div className="shrink-0">
+                        <span className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-crimson to-crimsonLight group-hover:from-plum group-hover:to-crimson text-ivory font-extrabold text-sm shadow-md transition-all">
+                          <Icons.Play />
+                          <span>{bi("Open Test Series →", "टेस्ट सीरीज़ खोलें →")}</span>
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </section>
 
@@ -1369,6 +1493,375 @@
             {/* -------------------------------------------------------------------
                 VIEW 2: STUDENT ACCESS & LANGUAGE SELECTION MODAL (SIMPLE NAME ENTRY)
             ------------------------------------------------------------------- */}
+                        {/* ============================================================== */}
+            {/* LEVEL 2: MOCK CATEGORIES (Video-Based | Mini Mocks | PYQ Mocks) */}
+            {/* ============================================================== */}
+            {view === 'series-categories' && (
+              <div className="space-y-6 animate-fade">
+                {/* Breadcrumb + Back */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <nav className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-plumMid">
+                    <button type="button" onClick={() => setView('home')} className="hover:text-crimson hover:underline">
+                      {bi("Home", "होम")}
+                    </button>
+                    <span>/</span>
+                    <span className="text-crimson font-extrabold">
+                      {bi("DSSSB TGT Natural Science – Part B Mock Test Series", "DSSSB TGT प्राकृतिक विज्ञान – भाग B मॉक टेस्ट सीरीज़")}
+                    </span>
+                  </nav>
+                  <button
+                    type="button"
+                    onClick={() => setView('home')}
+                    className="px-3.5 py-2 rounded-xl bg-white border border-gold/50 hover:border-crimson text-navy text-xs font-bold shadow-sm transition-colors"
+                  >
+                    ← {bi("Back to Home", "होम पर वापस जाएँ")}
+                  </button>
+                </div>
+
+                {/* Series Header Banner */}
+                <section className="brand-card rounded-3xl overflow-hidden border-t-4 border-t-crimson">
+                  <div className="chapter-gradient p-6 md:p-7 text-ivory">
+                    <span className="px-3 py-0.5 rounded-full bg-gold text-plumNavy text-xs font-black uppercase">
+                      {bi("Step 1 of 3 • Select Mock Category", "चरण 1 / 3 • श्रेणी चुनें")}
+                    </span>
+                    <h2 className="font-serif text-2xl md:text-3xl font-black text-white mt-2">
+                      {bi("DSSSB TGT Natural Science – Part B Mock Test Series", "DSSSB TGT प्राकृतिक विज्ञान – भाग B मॉक टेस्ट सीरीज़")}
+                    </h2>
+                    <p className="text-xs md:text-sm text-goldPale mt-1">
+                      {bi("Choose a mock category below to browse all 38 syllabus chapters.", "सभी 38 पाठ्यक्रम अध्यायों को देखने के लिए नीचे एक श्रेणी चुनें।")}
+                    </p>
+                  </div>
+
+                  <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {MOCK_CATEGORIES.map((cat, idx) => {
+                      const mockCount = getCategoryMockCount(cat.id);
+                      return (
+                        <div
+                          key={cat.id}
+                          onClick={() => openSeriesChapters(cat.id)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openSeriesChapters(cat.id); }}
+                          className={`brand-card rounded-2xl p-6 border-t-4 ${cat.accent} hover:shadow-xl hover:border-crimson transition-all cursor-pointer flex flex-col justify-between gap-5 group`}
+                        >
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <span className="w-11 h-11 rounded-2xl bg-ivory border border-gold/40 flex items-center justify-center text-2xl shadow-sm">
+                                {cat.icon}
+                              </span>
+                              <span className="px-2.5 py-1 rounded-full bg-plum/10 text-plum text-[11px] font-extrabold border border-plum/20">
+                                {mockCount > 0 ? `${mockCount} ${bi(mockCount === 1 ? "Mock" : "Mocks", "मॉक")}` : bi("38 Chapters", "38 अध्याय")}
+                              </span>
+                            </div>
+                            <h3 className="font-serif text-lg md:text-xl font-black text-navy group-hover:text-crimson transition-colors">
+                              {idx + 1}. {bi(cat.titleEn, cat.titleHi)}
+                            </h3>
+                            <p className="text-xs text-charcoal/80 leading-relaxed">
+                              {bi(cat.descEn, cat.descHi)}
+                            </p>
+                          </div>
+
+                          <div className="pt-3 border-t border-gold/25 flex items-center justify-between text-xs font-extrabold text-crimson">
+                            <span>{bi("Browse 38 Chapters", "38 अध्याय देखें")}</span>
+                            <span className="group-hover:translate-x-1 transition-transform">→</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ============================================================== */}
+            {/* LEVEL 3: CENTRALIZED 38-CHAPTER SYLLABUS + LIVE SEARCH         */}
+            {/* ============================================================== */}
+            {view === 'series-chapters' && activeCategoryObj && (
+              <div className="space-y-6 animate-fade">
+                {/* Breadcrumb + Back */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <nav className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-plumMid">
+                    <button type="button" onClick={() => setView('home')} className="hover:text-crimson hover:underline">
+                      {bi("Home", "होम")}
+                    </button>
+                    <span>/</span>
+                    <button type="button" onClick={openSeriesCategories} className="hover:text-crimson hover:underline">
+                      {bi("Part B Mock Test Series", "भाग B मॉक टेस्ट सीरीज़")}
+                    </button>
+                    <span>/</span>
+                    <span className="text-crimson font-extrabold">
+                      {bi(activeCategoryObj.titleEn, activeCategoryObj.titleHi)}
+                    </span>
+                  </nav>
+                  <button
+                    type="button"
+                    onClick={openSeriesCategories}
+                    className="px-3.5 py-2 rounded-xl bg-white border border-gold/50 hover:border-crimson text-navy text-xs font-bold shadow-sm transition-colors"
+                  >
+                    ← {bi("Back to Categories", "श्रेणियों पर वापस")}
+                  </button>
+                </div>
+
+                {/* Chapter Header & Quick Search Bar */}
+                <section className="brand-card rounded-3xl overflow-hidden border-t-4 border-t-crimson">
+                  <div className="chapter-gradient p-6 text-ivory flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <span className="px-3 py-0.5 rounded-full bg-gold text-plumNavy text-xs font-black uppercase">
+                        {activeCategoryObj.icon} {bi("Step 2 of 3 • Select Chapter (38 Total)", "चरण 2 / 3 • अध्याय चुनें (कुल 38)")}
+                      </span>
+                      <h2 className="font-serif text-2xl md:text-3xl font-black text-white mt-2">
+                        {bi(activeCategoryObj.titleEn, activeCategoryObj.titleHi)}
+                      </h2>
+                    </div>
+                    <div className="w-full sm:w-80">
+                      <input
+                        type="text"
+                        value={chapterSearch}
+                        onChange={(e) => setChapterSearch(e.target.value)}
+                        placeholder={bi("Search chapter (e.g. Light, Sericulture)...", "अध्याय खोजें (जैसे Light, Sericulture)...")}
+                        className="w-full px-4 py-2.5 rounded-xl bg-white text-navy placeholder-charcoal/50 text-sm font-semibold border-2 border-gold focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* 38 Chapters Grid */}
+                  <div className="p-6">
+                    {(() => {
+                      const q = chapterSearch.trim().toLowerCase();
+                      const filtered = SYLLABUS_CHAPTERS.filter(ch =>
+                        !q ||
+                        String(ch.id) === q ||
+                        ch.titleEn.toLowerCase().includes(q) ||
+                        ch.titleHi.toLowerCase().includes(q)
+                      );
+                      if (filtered.length === 0) {
+                        return (
+                          <div className="text-center py-10 space-y-2">
+                            <p className="text-sm font-bold text-navy">{bi("No chapters match your search.", "आपकी खोज से कोई अध्याय नहीं मिला।")}</p>
+                            <button type="button" onClick={() => setChapterSearch("")} className="text-xs font-extrabold text-crimson hover:underline">
+                              {bi("Clear search", "खोज साफ़ करें")}
+                            </button>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                          {filtered.map((ch) => {
+                            const count = getChapterMocks(activeCategoryObj.id, ch.id).length;
+                            return (
+                              <button
+                                key={ch.id}
+                                type="button"
+                                onClick={() => openChapterMocks(ch.id)}
+                                className={`text-left p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 group ${
+                                  count > 0
+                                    ? 'bg-white border-crimson/40 hover:border-crimson hover:shadow-md'
+                                    : 'bg-ivory/70 border-gold/30 hover:border-plum/50 hover:bg-white'
+                                }`}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <span className={`w-8 h-8 rounded-xl text-xs font-black flex items-center justify-center shrink-0 ${
+                                    count > 0 ? 'bg-crimson text-goldPale shadow-sm' : 'bg-plum/10 text-plum'
+                                  }`}>
+                                    {String(ch.id).padStart(2, '0')}
+                                  </span>
+                                  <div>
+                                    <div className="font-bold text-sm text-navy group-hover:text-crimson transition-colors leading-snug">
+                                      {bi(ch.titleEn, ch.titleHi)}
+                                    </div>
+                                    <div className="mt-1.5">
+                                      {count > 0 ? (
+                                        <span className="inline-block px-2 py-0.5 rounded-md bg-tealBrand/15 text-tealBrand text-[11px] font-extrabold">
+                                          {count} {bi(count === 1 ? "Mock Available" : "Mocks Available", "मॉक उपलब्ध")}
+                                        </span>
+                                      ) : (
+                                        <span className="inline-block px-2 py-0.5 rounded-md bg-goldPale/60 text-plumMid text-[11px] font-bold">
+                                          {bi("Coming Soon", "जल्द आ रहा है")}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                                <span className="text-crimson font-black text-sm mt-1 group-hover:translate-x-0.5 transition-transform">→</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ============================================================== */}
+            {/* LEVEL 4: CHAPTER-SPECIFIC INDIVIDUAL MOCKS                     */}
+            {/* ============================================================== */}
+            {view === 'series-mocks' && activeCategoryObj && activeChapterObj && (
+              <div className="space-y-6 animate-fade">
+                {/* Breadcrumb + Back */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <nav className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-plumMid">
+                    <button type="button" onClick={() => setView('home')} className="hover:text-crimson hover:underline">
+                      {bi("Home", "होम")}
+                    </button>
+                    <span>/</span>
+                    <button type="button" onClick={openSeriesCategories} className="hover:text-crimson hover:underline">
+                      {bi("Part B Mock Test Series", "भाग B मॉक टेस्ट सीरीज़")}
+                    </button>
+                    <span>/</span>
+                    <button type="button" onClick={() => openSeriesChapters(activeCategoryObj.id)} className="hover:text-crimson hover:underline">
+                      {bi(activeCategoryObj.titleEn, activeCategoryObj.titleHi)}
+                    </button>
+                    <span>/</span>
+                    <span className="text-crimson font-extrabold">
+                      Ch. {activeChapterObj.id}: {bi(activeChapterObj.titleEn, activeChapterObj.titleHi)}
+                    </span>
+                  </nav>
+                  <button
+                    type="button"
+                    onClick={() => openSeriesChapters(activeCategoryObj.id)}
+                    className="px-3.5 py-2 rounded-xl bg-white border border-gold/50 hover:border-crimson text-navy text-xs font-bold shadow-sm transition-colors"
+                  >
+                    ← {bi("Back to 38 Chapters", "38 अध्यायों पर वापस")}
+                  </button>
+                </div>
+
+                {/* Chapter Banner */}
+                <section className="brand-card rounded-3xl overflow-hidden border-t-4 border-t-crimson">
+                  <div className="chapter-gradient p-6 text-ivory flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <span className="px-3 py-0.5 rounded-full bg-gold text-plumNavy text-xs font-black uppercase">
+                        {activeCategoryObj.icon} {bi(activeCategoryObj.titleEn, activeCategoryObj.titleHi)} • Chapter {activeChapterObj.id}
+                      </span>
+                      <h2 className="font-serif text-2xl md:text-3xl font-black text-white mt-2">
+                        {activeChapterObj.id}. {bi(activeChapterObj.titleEn, activeChapterObj.titleHi)}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={fetchQuizzes}
+                      className="px-3.5 py-2 rounded-xl bg-ivory/15 hover:bg-ivory/25 text-ivory text-xs font-bold border border-gold/40 flex items-center gap-2"
+                    >
+                      <Icons.RefreshCw className={isLoading ? "animate-spin text-gold" : "text-gold"} />
+                      <span>{bi("Refresh", "रिफ्रेश")}</span>
+                    </button>
+                  </div>
+
+                  <div className="p-6">
+                    {(() => {
+                      const chapterMocks = getChapterMocks(activeCategoryObj.id, activeChapterObj.id);
+                      if (chapterMocks.length === 0) {
+                        return (
+                          <div className="text-center py-12 px-4 rounded-2xl bg-ivory border-2 border-dashed border-gold/50 space-y-3">
+                            <div className="text-4xl">📚</div>
+                            <h3 className="font-serif text-xl font-black text-navy">
+                              {bi("Mocks coming soon for this chapter", "इस अध्याय के लिए मॉक टेस्ट जल्द आ रहे हैं")}
+                            </h3>
+                            <p className="text-xs md:text-sm text-charcoal/75 max-w-md mx-auto">
+                              {bi(
+                                `New ${activeCategoryObj.titleEn} for Chapter ${activeChapterObj.id} (${activeChapterObj.titleEn}) are being prepared and verified. Check back soon or explore another chapter.`,
+                                `अध्याय ${activeChapterObj.id} (${activeChapterObj.titleHi}) के लिए नए परीक्षा-स्तरीय मॉक तैयार किए जा रहे हैं। तब तक अन्य अध्यायों का अभ्यास करें।`
+                              )}
+                            </p>
+                            <div className="pt-2">
+                              <button
+                                type="button"
+                                onClick={() => openSeriesChapters(activeCategoryObj.id)}
+                                className="px-5 py-2.5 rounded-xl bg-plum hover:bg-crimson text-ivory font-extrabold text-xs shadow transition-colors"
+                              >
+                                ← {bi("Explore Other Chapters", "अन्य अध्याय देखें")}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div className="grid grid-cols-1 gap-4">
+                          {chapterMocks.map((quiz, idx) => {
+                            const totalQ = quiz.questions?.length || quiz.questionCount || 0;
+                            const lbCount = (leaderboards[quiz.id] || []).length;
+
+                            return (
+                              <div
+                                key={quiz.id || idx}
+                                className="brand-card rounded-2xl p-5 md:p-6 hover:border-crimson transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-l-crimson"
+                              >
+                                <div className="space-y-2">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="px-2.5 py-0.5 rounded-md bg-crimson text-goldPale text-xs font-extrabold uppercase tracking-wider">
+                                      {quiz.classNumber || `Mock ${idx + 1}`}
+                                    </span>
+                                    <span className="px-2.5 py-0.5 rounded-md bg-plum/10 text-plum text-xs font-bold border border-plum/20">
+                                      {bi("Exam Level MCQs", "परीक्षा स्तरीय प्रश्न")}
+                                    </span>
+                                    <span className="px-2.5 py-0.5 rounded-md bg-tealBrand/10 text-tealBrand text-xs font-bold">
+                                      हिन्दी / English
+                                    </span>
+                                  </div>
+
+                                  <h4 className="font-serif text-lg md:text-xl font-black text-navy">
+                                    {quiz.title}
+                                  </h4>
+
+                                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-charcoal/80">
+                                    <span>📝 <strong>{totalQ}</strong> {bi("Questions", "प्रश्न")}</span>
+                                    <span>•</span>
+                                    <span className="text-tealBrand">✅ {bi("Correct", "सही")}: <strong>+{quiz.positiveMarks}</strong></span>
+                                    <span>•</span>
+                                    <span className="text-crimson">⚠️ {bi("Negative Marking", "नेगेटिव मार्किंग")}: <strong>-{quiz.negativeMarks}</strong></span>
+                                    <span>•</span>
+                                    <span>⏱️ {bi("No Question Timer", "कोई समय सीमा नहीं")}</span>
+                                    {lbCount > 0 && (
+                                      <>
+                                        <span>•</span>
+                                        <span className="text-plum font-bold">🏆 {lbCount} {bi("Aspirants Ranked", "परीक्षार्थी रैंक")}</span>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                                  <button
+                                    onClick={(e) => shareQuizLink(quiz, e)}
+                                    className="px-3.5 py-2.5 rounded-xl bg-ivory hover:bg-goldPale/40 text-navy border border-gold/50 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                                    title="Copy Direct Shareable Quiz Link for Telegram/WhatsApp"
+                                  >
+                                    <Icons.Share2 />
+                                    <span>{bi("Share Link", "लिंक शेयर करें")}</span>
+                                  </button>
+
+                                  <button
+                                    onClick={() => {
+                                      setActiveQuiz(normalizeQuiz(quiz));
+                                      setView('leaderboard');
+                                    }}
+                                    className="px-3.5 py-2.5 rounded-xl bg-plum/10 hover:bg-plum/20 text-plum border border-plum/25 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                                  >
+                                    <Icons.Trophy />
+                                    <span>{bi("Leaderboard", "लीडरबोर्ड")}</span>
+                                  </button>
+
+                                  <button
+                                    onClick={() => openQuizEntry(quiz)}
+                                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-crimson to-crimsonLight hover:from-plum hover:to-crimson text-ivory font-extrabold text-sm flex items-center gap-2 shadow-md transition-all"
+                                  >
+                                    <Icons.Play />
+                                    <span>{bi("Attempt Quiz", "क्विज़ शुरू करें")}</span>
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </section>
+              </div>
+            )}
+
             {view === 'start-modal' && activeQuiz && (
               <div className="max-w-xl mx-auto animate-fade">
                 <div className="brand-card rounded-3xl overflow-hidden border-t-4 border-t-crimson">
