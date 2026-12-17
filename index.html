@@ -331,6 +331,7 @@
     const SAMPLE_QUIZZES = [
       {
         id: "sericulture-pyq-01",
+        isSample: true,
         categoryId: "video-quizzes",
         chapterId: 37,
         title: "Sericulture Practice Quiz (रेशम कीट पालन)",
@@ -950,7 +951,7 @@
         const adminLimitSec = Math.round((Number(activeQuiz.timeLimitMinutes) || 0) * 60);
         let sessionData = null;
 
-        if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) {
+        if (!activeQuiz.isSample && GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) {
           try {
             const res = await fetch(GOOGLE_SCRIPT_URL, {
               method: "POST",
@@ -1066,7 +1067,7 @@
         let resultObj = null;
 
         // 1. Prefer server-side grading via Google Apps Script
-        if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) {
+        if (!activeQuiz.isSample && GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_YOUR")) {
           try {
             const res = await fetch(GOOGLE_SCRIPT_URL, {
               method: "POST",
@@ -1189,7 +1190,9 @@
             breakdown
           };
 
-          await recordLeaderboardEntry(resultObj);
+          if (!activeQuiz.isSample) {
+            await recordLeaderboardEntry(resultObj);
+          }
         }
 
         setLastResult(resultObj);
@@ -1263,7 +1266,7 @@
         if (lastResult && activeQuiz && lastResult.quizId === activeQuiz.id && typeof lastResult.rank === 'number') {
           return lastResult.rank;
         }
-        const myId = (userProfile && userProfile.userId) || getClientId();
+        const myId = (userProfile && (userProfile.publicId || userProfile.userId)) || getClientId();
         if (!myId || activeLeaderboard.length === 0) return null;
         const idx = activeLeaderboard.findIndex(
           row => String(row.clientId || "").trim() === String(myId).trim()
@@ -1418,12 +1421,23 @@
                     {authBusy && (
                       <p className="text-xs font-bold text-plumMid">{bi("Verifying your Google account...", "आपके गूगल खाते का सत्यापन हो रहा है...")}</p>
                     )}
-                    <p className="text-[11px] text-charcoal/65 leading-relaxed pt-3 border-t border-gold/25">
-                      {bi(
-                        "Privacy Notice: Google Sign-In is used only for your name and email to save your attempt history, bookmarks, and display your name and best practice score on the leaderboard. To delete your profile or scores, contact us via our official Telegram channel.",
-                        "गोपनीयता सूचना: गूगल साइन-इन का उपयोग केवल आपके नाम और ईमेल से आपका प्रयास इतिहास, सहेजे गए प्रश्न और लीडरबोर्ड पर आपका सर्वश्रेष्ठ अभ्यास स्कोर दिखाने के लिए किया जाता है। प्रोफ़ाइल या डेटा हटवाने के लिए हमारे आधिकारिक टेलीग्राम चैनल पर संपर्क करें।"
-                      )}
-                    </p>
+                    <div className="text-[11px] text-charcoal/65 leading-relaxed pt-3 border-t border-gold/25 space-y-1.5">
+                      <p>
+                        {bi(
+                          "Privacy Notice: By continuing with Google Sign-In, you agree that we use your Google name and email to save your attempt history and bookmarks, and to display your name and best practice score on the public leaderboard. To delete your profile or scores, contact us via our official Telegram channel.",
+                          "गोपनीयता सूचना: गूगल साइन-इन जारी रखकर, आप सहमत हैं कि हम आपके नाम और ईमेल का उपयोग आपका प्रयास इतिहास व सहेजे गए प्रश्न सुरक्षित रखने तथा सार्वजनिक लीडरबोर्ड पर आपका नाम और सर्वश्रेष्ठ अभ्यास स्कोर दिखाने के लिए करेंगे। प्रोफ़ाइल या डेटा हटवाने के लिए हमारे आधिकारिक टेलीग्राम चैनल पर संपर्क करें।"
+                        )}
+                      </p>
+                      <p className="font-semibold">
+                        <a href="./privacy.html" target="_blank" rel="noopener noreferrer" className="text-crimson underline hover:text-plumMid">
+                          {bi("Privacy Policy", "गोपनीयता नीति")}
+                        </a>
+                        {" • "}
+                        <a href="./terms.html" target="_blank" rel="noopener noreferrer" className="text-crimson underline hover:text-plumMid">
+                          {bi("Terms of Use", "उपयोग की शर्तें")}
+                        </a>
+                      </p>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -2730,7 +2744,7 @@
                       <tbody className="divide-y divide-gold/25 text-sm">
                         {activeLeaderboard.map((row, rIdx) => {
                           const rank = rIdx + 1;
-                          const myId = (userProfile && userProfile.userId) || lastResult.clientId || getClientId();
+                          const myId = (userProfile && (userProfile.publicId || userProfile.userId)) || lastResult.clientId || getClientId();
                           const isMe = String(row.clientId || "").trim() === String(myId).trim();
                           const medal = rank === 1 ? 'Rank #1' : rank === 2 ? 'Rank #2' : rank === 3 ? 'Rank #3' : `#${rank}`;
 
@@ -2911,7 +2925,7 @@
                           <tbody className="divide-y divide-gold/25 text-sm">
                             {activeLeaderboard.map((row, idx) => {
                               const rank = idx + 1;
-                              const myId = (userProfile && userProfile.userId) || getClientId();
+                              const myId = (userProfile && (userProfile.publicId || userProfile.userId)) || getClientId();
                               const isCurrent = String(row.clientId || "").trim() === String(myId).trim();
                               const medal = rank === 1 ? 'Rank #1' : rank === 2 ? 'Rank #2' : rank === 3 ? 'Rank #3' : `#${rank}`;
 
