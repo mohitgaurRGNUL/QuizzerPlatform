@@ -221,6 +221,12 @@
       return hrs > 0 ? `${String(hrs).padStart(2, "0")}:${mm}:${ss}` : `${mm}:${ss}`;
     };
 
+    // Allow only http(s) and relative URLs for rendered links and images
+    const safeUrl = (val) => {
+      const s = String(val || "").trim();
+      return /^(https?:\/\/|\.?\/)/i.test(s) ? s : "";
+    };
+
     // ============================================================================
     // 2. BUILT-IN SAMPLE BILINGUAL QUIZ (Failsafe / Instant Preview)
     // Automatically displays if Google Sheet hasn't loaded yet or for demo testing
@@ -455,11 +461,11 @@
           questionHi: qHi,
           optionsEn: optsEn,
           optionsHi: optsHi,
-          imageUrl: q.imageUrl || "",
+          imageUrl: safeUrl(q.imageUrl),
           imageAlt: q.imageAlt || "Question Diagram",
           explanationEn: q.explanationEn || q.explanation || "",
           explanationHi: q.explanationHi || "",
-          explanationImageUrl: q.explanationImageUrl || "",
+          explanationImageUrl: safeUrl(q.explanationImageUrl),
           correctIndex: hasKey ? Number(q.correctIndex) : null
         };
       });
@@ -474,7 +480,7 @@
         questions: qs,
         categoryId: inferCategoryId(rawQuiz),
         chapterId: inferChapterId(rawQuiz),
-        youtubeUrl: rawQuiz.youtubeUrl || "",
+        youtubeUrl: safeUrl(rawQuiz.youtubeUrl),
         questionCount: qs.length || rawQuiz.questionCount || 0
       };
     };
@@ -1241,25 +1247,29 @@
         });
       };
 
-      // Compute current quiz leaderboard sorted by finalScore after negative marking
+      // Compute current quiz leaderboard sorted identically to server (finalScore -> accuracy -> incorrectCount)
       const activeLeaderboard = useMemo(() => {
         if (!activeQuiz) return [];
         const list = leaderboards[activeQuiz.id] || [];
         return [...list].sort((a, b) => {
           if (Number(b.finalScore) !== Number(a.finalScore)) return Number(b.finalScore) - Number(a.finalScore);
-          if (Number(b.correctCount) !== Number(a.correctCount)) return Number(b.correctCount) - Number(a.correctCount);
+          if (Number(b.accuracy || 0) !== Number(a.accuracy || 0)) return Number(b.accuracy || 0) - Number(a.accuracy || 0);
           return Number(a.incorrectCount) - Number(b.incorrectCount);
         });
       }, [leaderboards, activeQuiz]);
 
-      // Find current student's rank in the active quiz
+      // Find current student's rank via server rank or unique userId (never by display name)
       const currentStudentRank = useMemo(() => {
-        if (!studentName || activeLeaderboard.length === 0) return null;
+        if (lastResult && activeQuiz && lastResult.quizId === activeQuiz.id && typeof lastResult.rank === 'number') {
+          return lastResult.rank;
+        }
+        const myId = (userProfile && userProfile.userId) || getClientId();
+        if (!myId || activeLeaderboard.length === 0) return null;
         const idx = activeLeaderboard.findIndex(
-          row =>row.studentName.trim().toLowerCase() === studentName.trim().toLowerCase()
+          row => String(row.clientId || "").trim() === String(myId).trim()
         );
         return idx !== -1 ? idx + 1 : null;
-      }, [activeLeaderboard, studentName]);
+      }, [activeLeaderboard, lastResult, activeQuiz, userProfile]);
 
       // Helper to render text according to selected language ('EN' | 'HI' | 'BOTH')
       const renderQuestionText = (q) => {
@@ -1408,6 +1418,12 @@
                     {authBusy && (
                       <p className="text-xs font-bold text-plumMid">{bi("Verifying your Google account...", "आपके गूगल खाते का सत्यापन हो रहा है...")}</p>
                     )}
+                    <p className="text-[11px] text-charcoal/65 leading-relaxed pt-3 border-t border-gold/25">
+                      {bi(
+                        "Privacy Notice: Google Sign-In is used only for your name and email to save your attempt history, bookmarks, and display your name and best practice score on the leaderboard. To delete your profile or scores, contact us via our official Telegram channel.",
+                        "गोपनीयता सूचना: गूगल साइन-इन का उपयोग केवल आपके नाम और ईमेल से आपका प्रयास इतिहास, सहेजे गए प्रश्न और लीडरबोर्ड पर आपका सर्वश्रेष्ठ अभ्यास स्कोर दिखाने के लिए किया जाता है। प्रोफ़ाइल या डेटा हटवाने के लिए हमारे आधिकारिक टेलीग्राम चैनल पर संपर्क करें।"
+                      )}
+                    </p>
                   </div>
                 </div>
               </section>
@@ -2484,10 +2500,11 @@
                           </button>
                           <button
                             type="button"
+                            disabled={isSubmittingScore}
                             onClick={handleFinalSubmit}
-                            className="flex-1 py-2 rounded-lg bg-crimson text-white text-xs font-extrabold shadow"
+                            className="flex-1 py-2 rounded-lg bg-crimson text-white text-xs font-extrabold shadow disabled:opacity-60"
                           >
-                            Yes, Submit Now
+                            {isSubmittingScore ? "Submitting..." : "Yes, Submit Now"}
                           </button>
                         </div>
                       </div>
@@ -2522,10 +2539,12 @@
                     <div className="bg-plumNavy/90 border-2 border-gold rounded-2xl px-5 py-3 text-center">
                       <div className="text-[11px] font-extrabold uppercase text-goldPale">Your Current Rank</div>
                       <div className="font-serif text-2xl md:text-3xl font-black text-gold">
-                        {currentStudentRank ? `#${currentStudentRank}` : '#1'}
-                        <span className="text-xs text-ivory font-sans font-semibold ml-1">
-                          / {Math.max(1, activeLeaderboard.length)} Students
-                        </span>
+                        {currentStudentRank ? `#${currentStudentRank}` : 'Unranked'}
+                        {currentStudentRank && (
+                          <span className="text-xs text-ivory font-sans font-semibold ml-1">
+                            / {Math.max(1, lastResult.totalRanked || activeLeaderboard.length)} Students
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2616,7 +2635,7 @@
                     </div>
 
                                         {/* Relevant Class Lecture Link at End of Quiz */}
-                    {(lastResult.youtubeUrl || (activeQuiz && activeQuiz.youtubeUrl)) && (
+                    {safeUrl(lastResult.youtubeUrl || (activeQuiz && activeQuiz.youtubeUrl)) && (
                       <div className="p-4 rounded-2xl bg-red-50 border-2 border-ytRed/30 flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
                           <span className="text-2xl"></span>
@@ -2626,7 +2645,7 @@
                           </div>
                         </div>
                         <a
-                          href={lastResult.youtubeUrl || activeQuiz.youtubeUrl}
+                          href={safeUrl(lastResult.youtubeUrl || (activeQuiz && activeQuiz.youtubeUrl))}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-4 py-2 rounded-xl bg-ytRed hover:bg-crimson text-white font-extrabold text-xs shadow transition-colors"
@@ -2643,7 +2662,8 @@
                           onClick={() => {
                             const pct = lastResult.maxScore >0 ? Math.round((lastResult.finalScore / lastResult.maxScore) * 100) : 0;
                             const tier = getScoreTier(pct);
-                            const summary = `${tier.emoji} *DSSSB TGT by AarG - Quiz Scorecard*\n *Quiz:* ${lastResult.quizTitle}\n *Student:* ${lastResult.studentName}\n *Rank:* #${currentStudentRank || 1} (out of ${Math.max(1, activeLeaderboard.length)})\n *Correct:* ${lastResult.correctCount} | *Wrong:* ${lastResult.incorrectCount} | *Skipped:* ${lastResult.unattemptedCount}\n *Negative Deducted:* ${formatDeduction(lastResult.negativeDeducted)}\n *Final Score:* *${lastResult.finalScore} / ${lastResult.maxScore}* (${pct}%) | *Accuracy:* ${lastResult.accuracy || 0}%`;
+                            const rankLabel = currentStudentRank ? `#${currentStudentRank} (out of ${Math.max(1, lastResult.totalRanked || activeLeaderboard.length)})` : 'Unranked';
+                            const summary = `${tier.emoji} *DSSSB TGT by AarG - Quiz Scorecard*\n *Quiz:* ${lastResult.quizTitle}\n *Student:* ${lastResult.studentName}\n *Rank:* ${rankLabel}\n *Correct:* ${lastResult.correctCount} | *Wrong:* ${lastResult.incorrectCount} | *Skipped:* ${lastResult.unattemptedCount}\n *Negative Deducted:* ${formatDeduction(lastResult.negativeDeducted)}\n *Final Score:* *${lastResult.finalScore} / ${lastResult.maxScore}* (${pct}%) | *Accuracy:* ${lastResult.accuracy || 0}%`;
                             copyToClipboardSafe(summary, "Scorecard copied! Ready to share on Telegram.");
                           }}
                           className="px-4 py-2.5 rounded-xl bg-crimson hover:bg-plum text-ivory font-bold text-xs flex items-center gap-2 shadow"
@@ -2682,7 +2702,7 @@
                           Live Quiz Leaderboard &amp; Student Rankings
                         </h3>
                         <p className="text-xs text-plumMid font-semibold">
-                          Ranked by Final Score after Negative Marking (-{lastResult.negativeMarksPerQ} per wrong answer)
+                          Ranked by Best Practice Score after Negative Marking (-{lastResult.negativeMarksPerQ} per wrong answer; retakes update your best score)
                         </p>
                       </div>
                     </div>
@@ -2710,7 +2730,8 @@
                       <tbody className="divide-y divide-gold/25 text-sm">
                         {activeLeaderboard.map((row, rIdx) => {
                           const rank = rIdx + 1;
-                          const isMe = row.studentName.trim().toLowerCase() === lastResult.studentName.trim().toLowerCase();
+                          const myId = (userProfile && userProfile.userId) || lastResult.clientId || getClientId();
+                          const isMe = String(row.clientId || "").trim() === String(myId).trim();
                           const medal = rank === 1 ? 'Rank #1' : rank === 2 ? 'Rank #2' : rank === 3 ? 'Rank #3' : `#${rank}`;
 
                           return (
@@ -2844,7 +2865,7 @@
                         {activeQuiz.title} - Leaderboard
                       </h2>
                       <p className="text-xs text-goldPale font-semibold">
-                        Rankings determined by Final Net Score after Negative Marking (-{activeQuiz.negativeMarks})
+                        Rankings determined by Best Practice Score after Negative Marking (-{activeQuiz.negativeMarks}; retakes update your best score)
                       </p>
                     </div>
 
@@ -2890,7 +2911,8 @@
                           <tbody className="divide-y divide-gold/25 text-sm">
                             {activeLeaderboard.map((row, idx) => {
                               const rank = idx + 1;
-                              const isCurrent = studentName && row.studentName.trim().toLowerCase() === studentName.trim().toLowerCase();
+                              const myId = (userProfile && userProfile.userId) || getClientId();
+                              const isCurrent = String(row.clientId || "").trim() === String(myId).trim();
                               const medal = rank === 1 ? 'Rank #1' : rank === 2 ? 'Rank #2' : rank === 3 ? 'Rank #3' : `#${rank}`;
 
                               return (
@@ -2991,8 +3013,8 @@
                             <div className="flex items-center gap-3">
                               <span className="px-2.5 py-1 rounded-lg bg-tealBrand/10 text-tealBrand font-extrabold text-xs">Acc: {h.accuracy || 0}%</span>
                               <span className="font-black text-crimson text-sm">{h.finalScore} / {h.maxScore}</span>
-                              {h.youtubeUrl && (
-                                <a href={h.youtubeUrl} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-ytRed text-white text-xs font-bold">Lecture</a>
+                              {safeUrl(h.youtubeUrl) && (
+                                <a href={safeUrl(h.youtubeUrl)} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-ytRed text-white text-xs font-bold">Lecture</a>
                               )}
                             </div>
                           </div>
@@ -3022,8 +3044,8 @@
                             {item.question.questionHi && item.question.questionHi !== item.question.questionEn && (
                               <div className="text-xs text-plumMid font-semibold">{item.question.questionHi}</div>
                             )}
-                            {item.question.imageUrl && (
-                              <img src={item.question.imageUrl} alt="Saved question diagram" className="max-h-48 rounded-xl border border-gold/30" />
+                            {safeUrl(item.question.imageUrl) && (
+                              <img src={safeUrl(item.question.imageUrl)} alt="Saved question diagram" className="max-h-48 rounded-xl border border-gold/30" />
                             )}
                             {Array.isArray(item.question.optionsEn) && (
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs pt-1">
